@@ -1,0 +1,35 @@
+:host {
+  display: block;
+  max-width: 640px;
+  margin: 2rem auto;
+}
+.drop {
+  border: 2px dashed var(--border);
+  border-radius: 16px;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: center;
+  transition: background 0.15s;
+}
+.drop.over {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.lead {
+  font-size: 1.1rem;
+  margin: 0 0 0.5rem;
+}
+.privacy {
+  text-align: center;
+  color: var(--muted);
+}
+.error {
+  color: var(--danger);
+}
+.howto {
+  margin-top: 1rem;
+  color: var(--muted);
+}

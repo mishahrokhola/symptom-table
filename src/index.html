@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <!--
+      GitHub Pages cannot set HTTP headers, so CSP lives in a meta tag.
+      Nothing may leave the browser: connect-src 'self' only allows loading the bundled sample archive.
+      style-src 'unsafe-inline' is needed for Angular component styles and ECharts/pdfmake inline styles.
+      The production build disables Angular's critical-CSS inlining (angular.json) because it relies on
+      an inline onload handler that script-src 'self' would block.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>Таблиця симптомів</title>
+    <!-- No <base>: base-uri 'none' forbids it; with no router, relative URLs already resolve under /<repo>/. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>

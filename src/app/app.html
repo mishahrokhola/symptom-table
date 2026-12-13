@@ -1,0 +1,25 @@
+<header class="top">
+  <h1>Таблиця симптомів</h1>
+  @if (store.archive()) {
+    <button type="button" class="button" (click)="store.clear()">Завантажити інший файл</button>
+  }
+</header>
+
+<main>
+  @if (store.archive(); as a) {
+    <section class="summary">
+      <p><strong>{{ store.fileName() }}</strong></p>
+      <p>
+        Записів: {{ a.summary.rowCount }} · Період: {{ formatDate(a.summary.start) }} — {{ formatDate(a.summary.end) }}
+      </p>
+      <p>Симптоми: {{ a.symptoms.join(', ') }}</p>
+    </section>
+  } @else {
+    <app-upload />
+  }
+</main>
+
+<footer class="foot">
+  Неофіційний інструмент для перегляду CSV-експорту із застосунку MyTherapy. Не пов'язаний із MyTherapy чи smartpatient
+  gmbh.
+</footer>

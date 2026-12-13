@@ -1,0 +1,68 @@
+import { addDays } from './datetime';
+import { analyzeDrugs, DrugAnalysis, DrugOverrides } from './drugs';
+import { buildDayTable, DayRow } from './dayTable';
+import { ArchiveSummary, parseRecords, summarize, TherapyRecord } from './records';
+import { DEFAULT_SLOT_BOUNDS, defaultSymptom, listSymptoms, Measurement, SlotBounds, symptomMeasurements } from './symptoms';
+
+export interface ProcessingSettings {
+  readonly gapDays: number;
+  readonly ongoingDays: number;
+  readonly slots: SlotBounds;
+  readonly drugOverrides: DrugOverrides;
+}
+
+export const DEFAULT_SETTINGS: ProcessingSettings = {
+  gapDays: 7,
+  ongoingDays: 3,
+  slots: DEFAULT_SLOT_BOUNDS,
+  drugOverrides: {},
+};
+
+/** Parsed archive: everything that does not depend on the chosen symptom or period. */
+export interface Archive {
+  readonly records: readonly TherapyRecord[];
+  readonly summary: ArchiveSummary;
+  readonly symptoms: readonly string[];
+  readonly defaultSymptom: string | null;
+}
+
+export function loadArchive(csvText: string): Archive {
+  const records = parseRecords(csvText);
+  const symptoms = listSymptoms(records);
+  return { records, summary: summarize(records), symptoms, defaultSymptom: defaultSymptom(symptoms) };
+}
+
+export interface Period {
+  readonly from: string;
+  readonly to: string;
+}
+
+/** Default period: the last `days` days of data, clipped to the archive start. */
+export function lastDays(archive: Archive, days: number | 'all'): Period {
+  const { start, end } = archive.summary;
+  if (days === 'all') return { from: start, to: end };
+  const from = addDays(end, -(days - 1));
+  return { from: from < start ? start : from, to: end };
+}
+
+export interface View {
+  readonly symptom: string | null;
+  readonly period: Period;
+  readonly drugs: DrugAnalysis;
+  /** All measurements of the symptom inside the period, chronological (for the chart). */
+  readonly measurements: readonly Measurement[];
+  readonly rows: readonly DayRow[];
+}
+
+/** Drug analysis always runs over the full history; only the output is clipped to the period. */
+export function buildView(archive: Archive, symptom: string | null, period: Period, settings: ProcessingSettings = DEFAULT_SETTINGS): View {
+  const drugs = analyzeDrugs(archive.records, archive.summary.end, {
+    gapDays: settings.gapDays,
+    ongoingDays: settings.ongoingDays,
+    overrides: settings.drugOverrides,
+  });
+  const all = symptom ? symptomMeasurements(archive.records, symptom, settings.slots) : [];
+  const measurements = all.filter((m) => m.date >= period.from && m.date <= period.to);
+  const rows = buildDayTable(archive.records, measurements, drugs, period.from, period.to);
+  return { symptom, period, drugs, measurements, rows };
+}

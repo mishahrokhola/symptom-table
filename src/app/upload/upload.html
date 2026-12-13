@@ -1,0 +1,31 @@
+<section
+  class="drop"
+  [class.over]="dragOver()"
+  (dragover)="onDragOver($event)"
+  (dragleave)="dragOver.set(false)"
+  (drop)="onDrop($event)"
+>
+  <p class="lead">Перетягніть сюди архів експорту MyTherapy (.zip або .csv)</p>
+  <label class="button primary">
+    Вибрати файл
+    <input #file type="file" accept=".zip,.csv" (change)="onPick(file)" hidden />
+  </label>
+  <button type="button" class="button" (click)="store.loadSample()">Спробувати на прикладі</button>
+  @if (store.loading()) {
+    <p class="status">Обробка…</p>
+  }
+  @if (store.error(); as err) {
+    <p class="error" role="alert">{{ err }}</p>
+  }
+</section>
+
+<p class="privacy">
+  🔒 Файл обробляється лише у вашому браузері й нікуди не надсилається. Після перезавантаження сторінки дані зникають.
+</p>
+
+<details class="howto">
+  <summary>Як отримати експорт з MyTherapy</summary>
+  <p>
+    У застосунку MyTherapy на Android: меню → «План експорту ліків» → «Експорт CSV». Файл з'явиться в «Завантаженнях».
+  </p>
+</details>

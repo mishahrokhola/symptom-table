@@ -1,0 +1,37 @@
+/* System fonts only: no external font requests. */
+:root {
+  --fg: #1d2330;
+  --muted: #5b6474;
+  --bg: #ffffff;
+  --border: #c9d0dc;
+  --accent: #2f6fdb;
+  --accent-soft: #e8f0fd;
+  --danger: #b3261e;
+  color-scheme: light;
+}
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.button {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+.button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}

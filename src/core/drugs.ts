@@ -1,0 +1,192 @@
+import { daysBetween } from './datetime';
+import { byActual, collapseWhitespace, TherapyRecord } from './records';
+
+export interface NormalizedDrugName {
+  readonly group: string;
+  /** Digits only ("30", "20000"), or null when the name carries no dose. */
+  readonly dose: string | null;
+  readonly doseUnit: string | null;
+}
+
+/** Manual grouping, keyed by the whitespace-collapsed raw name. Wins over auto-normalisation. */
+export interface DrugOverride {
+  readonly group: string;
+  readonly dose: string | null;
+}
+export type DrugOverrides = Readonly<Record<string, DrugOverride>>;
+
+const DATE_SUFFIX_RE = /\s+(?:до\s+)?[0-9]{1,2}\.[0-9]{1,2}$/iu;
+const DOSE_RE = /^(.*?\S)\s+([0-9][0-9\s]*?)\s*(мг|mg|мкг|mcg|мо|iu)?$/iu;
+
+/** Auto-normalisation of a raw drug name (CLAUDE.md 5.2). */
+export function normalizeDrugName(raw: string): NormalizedDrugName {
+  const name = collapseWhitespace(raw).replace(DATE_SUFFIX_RE, '');
+  const m = DOSE_RE.exec(name);
+  if (!m) return { group: name, dose: null, doseUnit: null };
+  return { group: m[1]!, dose: m[2]!.replace(/[^0-9]/g, ''), doseUnit: m[3] ?? null };
+}
+
+export type DrugEventKind = 'first' | 'resumed' | 'dose_change' | 'last';
+export const EVENT_KINDS: readonly DrugEventKind[] = ['first', 'resumed', 'dose_change', 'last'];
+
+export interface DrugEvent {
+  readonly date: string;
+  readonly group: string;
+  readonly kind: DrugEventKind;
+  readonly fromDose: string | null;
+  readonly toDose: string | null;
+  readonly unit: string | null;
+}
+
+export interface DrugGroupInfo {
+  readonly group: string;
+  /** Every row of the group lacks scheduled_date: taken "as needed", no course events. */
+  readonly asNeeded: boolean;
+  /** Dose unit taken from any name variant that has one. */
+  readonly unit: string | null;
+}
+
+export interface DrugNameInfo extends NormalizedDrugName {
+  readonly raw: string;
+  readonly overridden: boolean;
+}
+
+export interface DrugAnalysisOptions {
+  readonly gapDays: number;
+  readonly ongoingDays: number;
+  readonly overrides?: DrugOverrides;
+}
+
+export interface DrugAnalysis {
+  /** Raw (collapsed) names in order of first appearance. */
+  readonly names: ReadonlyMap<string, DrugNameInfo>;
+  /** Groups in order of first appearance. */
+  readonly groups: ReadonlyMap<string, DrugGroupInfo>;
+  /** Over the whole history, sorted by date, kind, group. */
+  readonly events: readonly DrugEvent[];
+  groupOf(rawName: string): string;
+}
+
+function codePointCompare(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+export function compareEvents(a: DrugEvent, b: DrugEvent): number {
+  return (
+    codePointCompare(a.date, b.date) ||
+    EVENT_KINDS.indexOf(a.kind) - EVENT_KINDS.indexOf(b.kind) ||
+    codePointCompare(a.group, b.group)
+  );
+}
+
+/**
+ * Groups drug names and derives course events from confirmed intakes over the full history.
+ * `archiveEnd` is the last calendar day of the whole file.
+ */
+export function analyzeDrugs(
+  records: readonly TherapyRecord[],
+  archiveEnd: string,
+  options: DrugAnalysisOptions,
+): DrugAnalysis {
+  const overrides = options.overrides ?? {};
+  const drugRows = records.filter((r) => r.type === 'drug');
+  const names = new Map<string, DrugNameInfo>();
+  const groupUnit = new Map<string, string | null>();
+  const groupAllUnscheduled = new Map<string, boolean>();
+
+  for (const r of drugRows) {
+    let info = names.get(r.name);
+    if (!info) {
+      const ov = overrides[r.name];
+      info = ov
+        ? { raw: r.name, group: collapseWhitespace(ov.group) || r.name, dose: ov.dose || null, doseUnit: null, overridden: true }
+        : { raw: r.name, ...normalizeDrugName(r.name), overridden: false };
+      if (ov && ov.dose) {
+        // Keep the unit the auto-normalisation found, if the user did not change the dose.
+        const auto = normalizeDrugName(r.name);
+        if (auto.dose === ov.dose) info = { ...info, doseUnit: auto.doseUnit };
+      }
+      names.set(r.name, info);
+    }
+    const g = info.group;
+    if (!groupUnit.has(g)) groupUnit.set(g, null);
+    if (groupUnit.get(g) === null && info.doseUnit) groupUnit.set(g, info.doseUnit);
+    if (!groupAllUnscheduled.has(g)) groupAllUnscheduled.set(g, true);
+    if (r.scheduled) groupAllUnscheduled.set(g, false);
+  }
+
+  const groups = new Map<string, DrugGroupInfo>();
+  for (const [g, unit] of groupUnit) {
+    groups.set(g, { group: g, asNeeded: groupAllUnscheduled.get(g)!, unit });
+  }
+
+  const intakesByGroup = new Map<string, TherapyRecord[]>();
+  for (const r of drugRows) {
+    if (r.status !== 'confirmed') continue;
+    const g = names.get(r.name)!.group;
+    let list = intakesByGroup.get(g);
+    if (!list) intakesByGroup.set(g, (list = []));
+    list.push(r);
+  }
+
+  const events: DrugEvent[] = [];
+  const ev = (date: string, group: string, kind: DrugEventKind, fromDose: string | null = null, toDose: string | null = null, unit: string | null = null) =>
+    events.push({ date, group, kind, fromDose, toDose, unit });
+
+  for (const [g, info] of groups) {
+    if (info.asNeeded) continue;
+    const intakes = intakesByGroup.get(g);
+    if (!intakes || intakes.length === 0) continue;
+    intakes.sort(byActual);
+
+    const days = [...new Set(intakes.map((r) => r.actual.date))].sort();
+    const courses: [string, string][] = [[days[0]!, days[0]!]];
+    for (const d of days.slice(1)) {
+      const cur = courses[courses.length - 1]!;
+      if (daysBetween(cur[1], d) <= options.gapDays) cur[1] = d;
+      else courses.push([d, d]);
+    }
+    courses.forEach(([a, b], i) => {
+      ev(a, g, i === 0 ? 'first' : 'resumed');
+      if (daysBetween(b, archiveEnd) > options.ongoingDays) ev(b, g, 'last');
+    });
+
+    let prev: string | null = null;
+    for (const r of intakes) {
+      const dose = names.get(r.name)!.dose;
+      if (dose === null) continue;
+      if (prev !== null && dose !== prev) ev(r.actual.date, g, 'dose_change', prev, dose, info.unit);
+      prev = dose;
+    }
+  }
+  events.sort(compareEvents);
+
+  return {
+    names,
+    groups,
+    events,
+    groupOf: (raw: string) => names.get(collapseWhitespace(raw))?.group ?? normalizeDrugName(raw).group,
+  };
+}
+
+const EVENT_MARKS: Record<DrugEventKind, string> = {
+  first: '▶ вперше',
+  resumed: '↺ відновлено',
+  dose_change: '⇄',
+  last: '■ останній прийом',
+};
+
+/** Human label for an event, e.g. "Препарат А: ⇄ 30 → 60 мг". */
+export function eventLabel(e: DrugEvent, withGroup = true): string {
+  const body =
+    e.kind === 'dose_change'
+      ? `${EVENT_MARKS.dose_change} ${formatDose(e.fromDose)} → ${formatDose(e.toDose)}${e.unit ? ' ' + e.unit : ''}`
+      : EVENT_MARKS[e.kind];
+  return withGroup ? `${e.group}: ${body}` : body;
+}
+
+/** "20000" -> "20 000" for readability. */
+export function formatDose(dose: string | null): string {
+  if (!dose) return '?';
+  return dose.length > 4 ? dose.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : dose;
+}
