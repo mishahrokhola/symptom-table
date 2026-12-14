@@ -23,6 +23,7 @@ import {
 import { DRUG_DICTIONARY } from '../dictionary';
 import { SettingsStore } from '../settings.store';
 import { ACUTE_COLOR, AD_COLOR, EVENT_COLORS, heatColor, SLOT_COLORS } from '../ui/colors';
+import { ThemeStore } from '../ui/theme.store';
 import { ViewStore } from '../view.store';
 
 interface Cell {
@@ -66,9 +67,9 @@ interface DisplayRow {
   readonly notes: readonly { time: string; segments: readonly TextSegment[] }[];
 }
 
-function slotCell(values: readonly number[]): Cell {
+function slotCell(values: readonly number[], dark: boolean): Cell {
   if (!values.length) return { text: '—', bg: null };
-  return { text: values.map(formatNumber).join(' / '), bg: heatColor(Math.max(...values)) };
+  return { text: values.map(formatNumber).join(' / '), bg: heatColor(Math.max(...values), dark) };
 }
 
 const AD_TITLES = { start: 'Антидепресант: перший прийом', restart: 'Антидепресант: знову після перерви понад місяць', resume: 'Антидепресант: відновлення', increase: 'Антидепресант: збільшення дози' };
@@ -84,6 +85,7 @@ function toDisplay(
   marks: DayMarks | undefined,
   classes: ReadonlyMap<string, DrugClassInfo>,
   keywords: readonly Keyword[],
+  dark: boolean,
 ): DisplayRow {
   const hasValues = SLOT_IDS.some((s) => row.slots[s].length);
   const chips: Chip[] = [
@@ -103,8 +105,8 @@ function toDisplay(
     empty: !hasValues && !row.taken.length && !row.events.length && !row.notes.length,
     tint: marks?.keywords[0]?.keyword.color ?? (marks?.antidepressants.length ? AD_COLOR : null),
     chips,
-    slots: SLOT_IDS.map((s) => slotCell(row.slots[s])),
-    average: { text: formatAverage(row), bg: row.average === null ? null : heatColor(row.average) },
+    slots: SLOT_IDS.map((s) => slotCell(row.slots[s], dark)),
+    average: { text: formatAverage(row), bg: row.average === null ? null : heatColor(row.average, dark) },
     taken: row.taken.map((t) => {
       const cls = classes.get(t.group);
       return {
@@ -132,6 +134,7 @@ function toDisplay(
 export class DayTable {
   protected readonly store = inject(ViewStore);
   private readonly settings = inject(SettingsStore);
+  private readonly theme = inject(ThemeStore);
   protected readonly slots: readonly { id: SlotId; label: string; color: string }[] = SLOT_IDS.map((id) => ({
     id,
     label: SLOT_LABELS[id],
@@ -142,7 +145,8 @@ export class DayTable {
     const v = this.store.view();
     if (!v) return [];
     const keywords = this.settings.keywords();
-    return v.rows.map((r) => toDisplay(r, v.marks.get(r.date), v.classes, keywords));
+    const dark = this.theme.dark();
+    return v.rows.map((r) => toDisplay(r, v.marks.get(r.date), v.classes, keywords, dark));
   });
   protected readonly measuredDays = computed(() => new Set(this.store.view()?.measurements.map((m) => m.date)).size);
   /** " · днів із засобами від нападу — 9 (Зн — 8, Т — 3)", or "" when there were none. */

@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, linkedSignal, signal } from '@angular/core';
-import { buildView, DEFAULT_SETTINGS, lastDays, lastMonths, Period, View } from '../core';
+import { buildView, DEFAULT_SETTINGS, DrugEventKind, EVENT_KINDS, lastDays, lastMonths, Period, View } from '../core';
 import { ArchiveStore } from './archive.store';
 import { DRUG_DICTIONARY } from './dictionary';
 import { SettingsStore } from './settings.store';
@@ -31,6 +31,8 @@ export class ViewStore {
 
   readonly showSkipped = signal(false);
   readonly showAverage = signal(false);
+  /** Drug event kinds drawn as vertical lines on the chart. */
+  readonly chartEventKinds = signal<ReadonlySet<DrugEventKind>>(new Set(EVENT_KINDS));
 
   private readonly defaultPeriod = computed(() => {
     const a = this.archive();

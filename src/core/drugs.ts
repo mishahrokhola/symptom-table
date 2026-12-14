@@ -188,6 +188,15 @@ export function analyzeDrugs(
   };
 }
 
+/** Symbol only, for compact labels (chart lines). */
+export const EVENT_SYMBOLS: Record<DrugEventKind, string> = {
+  first: '▶',
+  restarted: '▶',
+  resumed: '↺',
+  dose_change: '⇄',
+  last: '■',
+};
+
 const EVENT_MARKS: Record<DrugEventKind, string> = {
   first: '▶ вперше',
   restarted: '▶ знову',

@@ -22,7 +22,7 @@ table {
 th,
 td {
   padding: 0.35rem 0.55rem;
-  border-bottom: 1px solid #e6e9ef;
+  border-bottom: 1px solid var(--grid-line);
   vertical-align: top;
   text-align: left;
 }
@@ -30,7 +30,7 @@ thead th {
   position: sticky;
   top: 0;
   z-index: 2;
-  background: #f4f6f9;
+  background: var(--surface-2);
   font-weight: 600;
   white-space: nowrap;
   border-bottom: 3px solid var(--border);
@@ -40,17 +40,17 @@ thead th {
   position: sticky;
   left: 0;
   z-index: 1;
-  background: #fff;
+  background: var(--surface);
   white-space: nowrap;
   font-weight: 500;
-  border-right: 1px solid #e6e9ef;
+  border-right: 1px solid var(--grid-line);
 }
 thead th.date {
   z-index: 3;
-  background: #f4f6f9;
+  background: var(--surface-2);
 }
 tr.weekend th.date {
-  background: #f7f7fb;
+  background: var(--weekend);
 }
 tr.empty {
   color: var(--muted);
@@ -98,8 +98,8 @@ td.num {
   padding: 0 0.4rem 0 0.15rem;
   border-radius: 999px;
   border: 1px solid var(--c);
-  background: color-mix(in srgb, var(--c) 10%, white);
-  color: color-mix(in srgb, var(--c) 70%, black);
+  background: color-mix(in srgb, var(--c) 12%, var(--surface));
+  color: color-mix(in srgb, var(--c) var(--ink-mix), var(--ink-base));
   font-weight: 600;
 }
 .badge-tag {
@@ -110,17 +110,17 @@ td.num {
   margin-right: 0.3rem;
   border-radius: 999px;
   background: var(--c);
-  color: #fff;
+  color: #ffffff;
   vertical-align: 1px;
 }
 /* Marked days (keyword in notes / antidepressant change): tinted row, stripe on the date. */
 tr.marked {
   th.date {
-    background: color-mix(in srgb, var(--tint) 16%, white);
+    background: color-mix(in srgb, var(--tint) 18%, var(--surface));
     box-shadow: inset 5px 0 0 var(--tint);
   }
   td:not(.num) {
-    background: color-mix(in srgb, var(--tint) 9%, white);
+    background: color-mix(in srgb, var(--tint) 10%, var(--surface));
   }
 }
 .chip {
@@ -131,12 +131,12 @@ tr.marked {
   padding: 0 0.4rem;
   border-radius: 999px;
   border: 1px solid var(--c);
-  color: var(--c);
-  background: #fff;
+  color: color-mix(in srgb, var(--c) var(--ink-mix), var(--ink-base));
+  background: var(--surface);
   white-space: nowrap;
 }
 mark {
-  background: color-mix(in srgb, var(--c) 22%, white);
+  background: color-mix(in srgb, var(--c) 28%, var(--surface));
   color: inherit;
   border-bottom: 2px solid var(--c);
   padding: 0 0.1rem;
@@ -148,6 +148,9 @@ mark {
 .events {
   min-width: 11rem;
   font-weight: 500;
+}
+.ev {
+  color: color-mix(in srgb, var(--c) var(--ink-mix), var(--ink-base));
 }
 .notes {
   min-width: 14rem;

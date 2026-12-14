@@ -11,3 +11,4 @@ export * from './markers';
 export * from './records';
 export * from './symptoms';
 export * from './textMatch';
+export * from './chart';

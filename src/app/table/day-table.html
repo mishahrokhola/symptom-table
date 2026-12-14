@@ -64,7 +64,7 @@
             }
             <td class="list events">
               @for (e of r.events; track $index) {
-                <div [style.color]="e.color" [class]="'ev-' + e.kind">{{ e.text }}</div>
+                <div [style.--c]="e.color" [class]="'ev ev-' + e.kind">{{ e.text }}</div>
               } @empty {
                 —
               }

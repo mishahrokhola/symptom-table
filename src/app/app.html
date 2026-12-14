@@ -10,6 +10,12 @@
     <p class="file">Файл: {{ store.fileName() }} · записів: {{ a.summary.rowCount }}</p>
     <app-filters />
     <app-markers />
+    <!-- ECharts is loaded in its own chunk once the chart area is about to be seen. -->
+    @defer (on viewport) {
+      <app-chart />
+    } @placeholder {
+      <div class="chart-placeholder" aria-hidden="true"></div>
+    }
     <app-day-table />
   } @else {
     <app-upload />

@@ -1,0 +1,30 @@
+<section class="chart" aria-label="Графік симптому">
+  <div class="kinds" role="group" aria-label="Події на графіку">
+    <span class="label">Події на графіку:</span>
+    @for (k of kinds; track k.id) {
+      <button
+        type="button"
+        class="kind"
+        [class.off]="!store.chartEventKinds().has(k.id)"
+        [attr.aria-pressed]="store.chartEventKinds().has(k.id)"
+        [style.--c]="k.color"
+        (click)="toggleKind(k.id)"
+      >
+        <span class="sample" [style.border-top-style]="k.line"></span>{{ k.label }}
+      </button>
+    }
+  </div>
+
+  <div #host class="host" [class.long]="long()"></div>
+
+  <p class="hint">
+    @if (keywordColor(); as kc) {
+      <span class="swatch" [style.--c]="kc"></span> день із ключовим словом у нотатках (колір слова) ·
+    }
+<span class="swatch" [style.--c]="adColor"></span> антидепресант: перший прийом, знову,
+    відновлення, більша доза · <span class="tri" [style.--c]="acuteColor"></span> засоби від нападу
+    @if (long()) {
+      · гортайте графік пальцем або повзунком унизу
+    }
+  </p>
+</section>

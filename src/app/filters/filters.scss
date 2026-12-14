@@ -26,7 +26,7 @@ input[type='date'] {
   padding: 0.3rem 0.5rem;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
   color: var(--fg);
 }
 .chips {
@@ -40,14 +40,14 @@ input[type='date'] {
   padding: 0.3rem 0.8rem;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: #fff;
+  background: var(--surface);
   color: var(--fg);
   cursor: pointer;
 }
 .chip.active {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .range {
   display: flex;
