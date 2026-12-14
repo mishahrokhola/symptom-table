@@ -1,0 +1,98 @@
+<dialog #dialog class="dialog wide" aria-labelledby="symptom-settings-title" (click)="onBackdrop($event)" (close)="onClose()">
+  <div class="sheet">
+    <header class="head">
+      <h2 id="symptom-settings-title">Вибір симптому</h2>
+      <button type="button" class="button ghost icon-only" aria-label="Закрити" (click)="close()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="body">
+      <section>
+        <p class="hint">
+          У виборі — симптоми з оцінкою вище 0 хоча б у {{ minDays }} днях. Нулі в таблиці й на графіку видно як є, але
+          симптом, який завжди 0, обирати немає сенсу.
+        </p>
+        <label class="switch">
+          <input
+            #unscored
+            type="checkbox"
+            role="switch"
+            [checked]="settings.showUnscoredSymptoms()"
+            (change)="settings.showUnscoredSymptoms.set(unscored.checked)"
+          />
+          <span class="track"></span>
+          <span>
+            Показувати симптоми, у яких мало оцінок за обраний період
+            <small>
+              Мало — оцінок вище 0 менше {{ minShare }}% від усіх за період, або менше {{ minScores }}, хоча симптом записували
+              {{ minDays }}+ днів. Такі симптоми
+              з'являться окремою групою; інакше у виборі лише ті, де оцінок достатньо.
+            </small>
+          </span>
+        </label>
+      </section>
+
+      @if (overview(); as o) {
+        @if (o.zeroOnly.length) {
+          <section>
+            <h3>Лише нулі</h3>
+            <p class="hint">Ці симптоми є у файлі, але жодного разу не мали оцінки вище 0, тож їх немає у виборі.</p>
+            <ul class="names">
+              @for (s of o.zeroOnly; track s.name) {
+                <li><b>{{ s.name }}</b><span class="muted">&nbsp;· {{ days(s.days) }}, усі оцінки 0</span></li>
+              }
+            </ul>
+          </section>
+        }
+
+        <section>
+          <h3>Рідкісні</h3>
+          @if (o.rare.length) {
+            <p class="hint">
+              Оцінку вище 0 мали менше ніж у {{ minDays }} днях, тож їх немає у виборі. Можливо, їх додали випадково — нижче
+              всі такі записи (без нулів).
+            </p>
+            <ul class="names">
+              @for (s of o.rare; track s.name) {
+                <li><b>{{ s.name }}</b><span class="muted">&nbsp;· днів: {{ s.days }}, записів: {{ s.records }}</span></li>
+              }
+            </ul>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Дата</th>
+                    <th>Час</th>
+                    <th>Симптом</th>
+                    <th class="num">Значення</th>
+                    <th>Нотатка</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (r of rows(); track $index) {
+                    <tr>
+                      <td class="nowrap">{{ r.date }}</td>
+                      <td>{{ r.time }}</td>
+                      <td class="nowrap">{{ r.name }}</td>
+                      <td class="num">{{ r.value }}</td>
+                      <td>{{ r.note || '—' }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="hint">Рідкісних симптомів немає.</p>
+          }
+        </section>
+      }
+    </div>
+
+    <footer class="foot">
+      <button type="button" class="button primary" (click)="close()">Готово</button>
+    </footer>
+  </div>
+</dialog>

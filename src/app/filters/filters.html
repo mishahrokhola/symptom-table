@@ -1,14 +1,60 @@
 @if (store.archive(); as a) {
   <section class="card filters" aria-label="Фільтри">
     <div class="row">
-      <label class="field symptom">
-        <span class="field-label">Симптом</span>
-        <select #sym (change)="store.symptom.set(sym.value)">
-          @for (s of a.symptoms; track s) {
-            <option [value]="s" [selected]="s === store.symptom()">{{ s }}</option>
+      <div class="field symptom">
+        <span class="field-label" id="symptom-label">Симптом</span>
+        <div class="symptom-row">
+          @if (symptomCount() > 1) {
+            <select #sym aria-labelledby="symptom-label" (change)="store.symptom.set(sym.value)">
+              @if (symptomGroups().unscored.length) {
+                @if (symptomGroups().scored.length) {
+                  <optgroup label="Є оцінки за цей період">
+                    @for (s of symptomGroups().scored; track s) {
+                      <option [value]="s" [selected]="s === store.symptom()">{{ s }}</option>
+                    }
+                  </optgroup>
+                }
+                <optgroup label="Мало або немає оцінок за цей період">
+                  @for (s of symptomGroups().unscored; track s.name) {
+                    <option [value]="s.name" [selected]="s.name === store.symptom()">
+                      {{ s.name }}{{ s.detail ? ' · ' + s.detail : '' }}
+                    </option>
+                  }
+                </optgroup>
+              } @else {
+                @for (s of symptomGroups().scored; track s) {
+                  <option [value]="s" [selected]="s === store.symptom()">{{ s }}</option>
+                }
+              }
+            </select>
+          } @else {
+            <p class="single">{{ store.symptom() ?? 'немає оцінок' }}</p>
           }
-        </select>
-      </label>
+          <button
+            type="button"
+            class="button icon-only symptom-settings"
+            aria-haspopup="dialog"
+            [attr.aria-label]="hiddenCount() ? 'Налаштування вибору симптому, поза вибором: ' + hiddenCount() : 'Налаштування вибору симптому'"
+            [title]="hiddenCount() ? 'Налаштування вибору · поза вибором: ' + hiddenCount() : 'Налаштування вибору'"
+            (click)="symptomSettings.open()"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M4 7h9M17 7h3M4 17h3M11 17h9"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              />
+              <circle cx="15" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.8" />
+              <circle cx="9" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.8" />
+            </svg>
+            @if (hiddenCount()) {
+              <span class="count" aria-hidden="true">{{ hiddenCount() }}</span>
+            }
+          </button>
+        </div>
+      </div>
 
       <div class="field period">
         <span class="field-label" id="period-label">Період</span>
@@ -77,6 +123,26 @@
       </button>
     </div>
 
+    @if (emptyPeriod(); as e) {
+      <div class="notice" role="status">
+        <span>
+          @if (e.scored) {
+            «{{ e.symptom }}»: за цей період оцінок вище 0 лише {{ e.scored }} з {{ e.values }} — схоже на випадкові.
+          } @else {
+            «{{ e.symptom }}»: за цей період немає оцінок вище 0.
+          }
+          @if (e.before) {
+            Остання перед ним — {{ shortDate(e.before) }}.
+          } @else if (e.after) {
+            Перша — {{ shortDate(e.after) }}.
+          }
+        </span>
+        @if (store.preset() !== 'all') {
+          <button type="button" class="button small" (click)="setPreset('all')">Показати весь період</button>
+        }
+      </div>
+    }
+
     @if (store.period(); as p) {
       <p class="summary">
         <b>{{ formatDate(p.from) }} — {{ formatDate(p.to) }}</b>
@@ -86,4 +152,5 @@
   </section>
 
   <app-markers-dialog #marks />
+  <app-symptom-settings #symptomSettings />
 }

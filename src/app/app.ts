@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { pluralForm, RECORD_FORMS } from '../core';
 import { ArchiveStore } from './archive.store';
 import { SymptomChart } from './chart/chart';
 import { Filters } from './filters/filters';
@@ -17,4 +18,5 @@ export class App {
   protected readonly store = inject(ArchiveStore);
   protected readonly theme = inject(ThemeStore);
   protected readonly themeModes = THEME_MODES;
+  protected readonly recordWord = (n: number) => pluralForm(n, RECORD_FORMS);
 }

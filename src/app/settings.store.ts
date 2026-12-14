@@ -8,6 +8,7 @@ interface StoredSettings {
   readonly v: 1;
   readonly keywords: readonly Keyword[];
   readonly theme?: ThemeMode;
+  readonly showUnscoredSymptoms?: boolean;
 }
 
 /** "system" follows the device setting. */
@@ -42,13 +43,19 @@ export class SettingsStore {
   readonly remember = signal(this.stored !== null);
   readonly keywords = signal<readonly Keyword[]>(this.stored?.keywords ?? DEFAULT_SETTINGS.keywords);
   readonly theme = signal<ThemeMode>(this.stored?.theme ?? 'system');
+  /** Offer symptoms without scores above 0 in the period (as a separate group of the selector). */
+  readonly showUnscoredSymptoms = signal(this.stored?.showUnscoredSymptoms ?? false);
 
   constructor() {
     effect(() => {
       const keywords = this.keywords();
       const theme = this.theme();
+      const showUnscoredSymptoms = this.showUnscoredSymptoms();
       try {
-        if (this.remember()) localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, keywords, theme } satisfies StoredSettings));
+        if (this.remember()) {
+          const stored: StoredSettings = { v: 1, keywords, theme, showUnscoredSymptoms };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+        }
         else localStorage.removeItem(STORAGE_KEY);
       } catch {
         // Storage may be unavailable (private mode); settings then live in memory only.
@@ -84,6 +91,7 @@ export class SettingsStore {
     this.remember.set(false);
     this.keywords.set(DEFAULT_SETTINGS.keywords);
     this.theme.set('system');
+    this.showUnscoredSymptoms.set(false);
   }
 
   nextFreeColor(): string {

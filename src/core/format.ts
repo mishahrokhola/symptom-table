@@ -80,3 +80,15 @@ export function fileNamePart(s: string): string {
     .replace(/_+/g, '_')
     .replace(/^_|_$/g, '');
 }
+
+const PLURAL = new Intl.PluralRules('uk');
+
+/** Ukrainian noun form for a count, chosen by Intl.PluralRules: 1 запис, 2 записи, 5 записів, 21 запис. */
+export function pluralForm(n: number, forms: { readonly one: string; readonly few: string; readonly many: string }): string {
+  const rule = PLURAL.select(n);
+  if (rule === 'one') return forms.one;
+  if (rule === 'few') return forms.few;
+  return forms.many;
+}
+
+export const RECORD_FORMS = { one: 'запис', few: 'записи', many: 'записів' } as const;

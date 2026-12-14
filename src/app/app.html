@@ -14,7 +14,7 @@
           <path d="M6 3h8l4 4v14H6z M14 3v4h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
         </svg>
         <span class="name">{{ store.fileName() }}</span>
-        <span class="count">{{ a.summary.rowCount }} записів</span>
+        <span class="count">{{ a.summary.rowCount }} {{ recordWord(a.summary.rowCount) }}</span>
       </div>
       <button type="button" class="button small" (click)="store.clear()">Інший файл</button>
     }

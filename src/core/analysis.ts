@@ -4,7 +4,16 @@ import { analyzeDrugs, DrugAnalysis, DrugOverrides } from './drugs';
 import { buildDayTable, DayRow } from './dayTable';
 import { buildDayMarks, classifyGroup, classifyGroups, DayMarks, Keyword } from './markers';
 import { ArchiveSummary, parseRecords, summarize, TherapyRecord } from './records';
-import { DEFAULT_SLOT_BOUNDS, defaultSymptom, listSymptoms, Measurement, SlotBounds, symptomMeasurements } from './symptoms';
+import {
+  DEFAULT_SLOT_BOUNDS,
+  defaultSymptom,
+  listSymptoms,
+  Measurement,
+  SlotBounds,
+  symptomMeasurements,
+  SymptomOverview,
+  symptomOverview,
+} from './symptoms';
 
 export interface ProcessingSettings {
   readonly gapDays: number;
@@ -29,14 +38,19 @@ export const DEFAULT_SETTINGS: ProcessingSettings = {
 export interface Archive {
   readonly records: readonly TherapyRecord[];
   readonly summary: ArchiveSummary;
+  /** Every symptom name in the file. */
   readonly symptoms: readonly string[];
+  /** Regular vs rare symptoms; the selector offers only the regular ones. */
+  readonly symptomOverview: SymptomOverview;
   readonly defaultSymptom: string | null;
 }
 
 export function loadArchive(csvText: string): Archive {
   const records = parseRecords(csvText);
   const symptoms = listSymptoms(records);
-  return { records, summary: summarize(records), symptoms, defaultSymptom: defaultSymptom(symptoms) };
+  const overview = symptomOverview(records);
+  // Only regular symptoms can be selected, so the default comes from them too.
+  return { records, summary: summarize(records), symptoms, symptomOverview: overview, defaultSymptom: defaultSymptom(overview.regular) };
 }
 
 export interface Period {

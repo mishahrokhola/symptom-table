@@ -28,24 +28,26 @@ export const INJECTION_COLOR = '#00838f';
 type HeatStop = readonly [value: number, hue: number, saturation: number, lightness: number];
 
 /**
- * Heat fill for a 0–10 score. 0–4 is a calm, muted green (a "good" day for this user),
- * 5–10 goes yellow -> orange. Red is deliberately left out: it marks keyword days.
- * Light theme: pale fills under dark text; dark theme: deep fills under light text.
+ * Heat fill for a 0–10 score (user's choice): 0 is a clear green that fades to a washed-out,
+ * slightly yellowish tone by 4, so 5 (clear yellow) visibly starts the "bad" half; then orange,
+ * and 10 is red. Light theme: pale fills under dark text; dark theme: deep fills under light text.
  * The number is always printed too.
  */
 const HEAT_LIGHT: readonly HeatStop[] = [
-  [0, 135, 30, 94],
-  [4, 105, 38, 84],
-  [5, 52, 85, 80],
-  [7, 40, 92, 72],
-  [10, 24, 92, 62],
+  [0, 130, 45, 82],
+  [4, 80, 22, 88],
+  [5, 50, 92, 76],
+  [7, 33, 92, 68],
+  [9, 14, 88, 63],
+  [10, 4, 82, 60],
 ];
 const HEAT_DARK: readonly HeatStop[] = [
-  [0, 140, 18, 19],
-  [4, 110, 24, 23],
-  [5, 50, 48, 24],
-  [7, 38, 58, 27],
-  [10, 24, 66, 32],
+  [0, 135, 45, 22],
+  [4, 75, 14, 22],
+  [5, 48, 62, 26],
+  [7, 32, 68, 28],
+  [9, 12, 66, 31],
+  [10, 2, 66, 34],
 ];
 
 export function heatColor(value: number, dark = false): string {

@@ -18,6 +18,41 @@
   min-width: 13rem;
   max-width: 100%;
 }
+.single {
+  margin: 0;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+}
+.symptom-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.symptom-settings {
+  position: relative;
+  flex: none;
+  svg {
+    width: 20px;
+    height: 20px;
+  }
+  .count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 9px;
+    background: var(--muted);
+    color: var(--surface);
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+  }
+}
 .range {
   display: flex;
   flex-wrap: wrap;
@@ -47,6 +82,18 @@
     border-radius: 50%;
   }
 }
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-top: 0.7rem;
+  padding: 0.55rem 0.6rem 0.55rem 0.85rem;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  font-size: 0.92rem;
+}
 .summary {
   margin: 0.55rem 0 0;
   font-size: 0.92rem;
@@ -61,7 +108,9 @@
   .symptom,
   .period,
   .symptom select {
-    width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
   }
   .segmented {
     display: flex;
