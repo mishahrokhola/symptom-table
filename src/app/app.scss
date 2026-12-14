@@ -59,9 +59,10 @@ h1 {
     white-space: nowrap;
   }
 }
-.theme button {
-  padding: 0.35rem 0.55rem;
-  min-height: 34px;
+.actions .button svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
 }
 .chart-placeholder {
   height: 420px;
@@ -82,5 +83,8 @@ h1 {
   .actions {
     width: 100%;
     justify-content: space-between;
+  }
+  .settings .label {
+    display: none;
   }
 }

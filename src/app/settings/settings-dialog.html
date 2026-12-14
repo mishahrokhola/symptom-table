@@ -1,0 +1,243 @@
+<dialog
+  #dialog
+  class="dialog wide"
+  aria-labelledby="settings-title"
+  (click)="onBackdrop($event)"
+  (close)="onClose()"
+>
+  <div class="sheet">
+    <header class="head">
+      <h2 id="settings-title">Налаштування</h2>
+      <button type="button" class="button ghost icon-only" aria-label="Закрити" (click)="close()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M6 6l12 12M18 6 6 18"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+    </header>
+
+    <div class="body">
+      <section>
+        <h3 id="theme-label">Тема</h3>
+        <div class="segmented" role="radiogroup" aria-labelledby="theme-label">
+          @for (m of themeModes; track m.id) {
+            <button
+              type="button"
+              role="radio"
+              [attr.aria-checked]="theme.mode() === m.id"
+              (click)="theme.mode.set(m.id)"
+            >
+              {{ m.label }}
+            </button>
+          }
+        </div>
+      </section>
+
+      <section>
+        <h3>Файл на цьому пристрої</h3>
+        <label class="switch">
+          <input
+            #save
+            type="checkbox"
+            role="switch"
+            [checked]="vault.saved() !== null"
+            [disabled]="vault.saved() === null && (archive.isSample() || !archive.archive())"
+            (change)="setSaving(save.checked, save)"
+          />
+          <span class="track"></span>
+          <span>
+            Зберегти файл на цьому пристрої
+            <small>
+              @if (savedText(); as t) {
+                {{ t }}. Відкриватиметься сам; новий файл замінить збережений.
+              } @else if (!archive.archive()) {
+                Відкрийте свій файл, і його можна буде зберегти.
+              } @else if (archive.isSample()) {
+                Приклад не зберігається — відкрийте свій файл.
+              } @else {
+                Файл лишиться в сховищі цього браузера й відкриватиметься сам. Нікуди не
+                надсилається.
+              }
+            </small>
+          </span>
+        </label>
+        @if (saveError(); as e) {
+          <p class="error" role="alert">{{ e }}</p>
+        }
+      </section>
+
+      <section>
+        <h3>Час замірів</h3>
+        <p class="hint">
+          Замір потрапляє в колонку за запланованим часом (або фактичним, якщо плану немає).
+        </p>
+        <div class="slots">
+          <label>
+            <span class="field-label">{{ slotLabels.day }} — до</span>
+            <input
+              #dayEnd
+              type="time"
+              step="60"
+              [value]="toTime(settings.slots().dayEnd)"
+              (change)="setSlot('dayEnd', dayEnd)"
+            />
+          </label>
+          <label>
+            <span class="field-label">{{ slotLabels.afternoon }} — до</span>
+            <input
+              #aftEnd
+              type="time"
+              step="60"
+              [value]="toTime(settings.slots().afternoonEnd)"
+              (change)="setSlot('afternoonEnd', aftEnd)"
+            />
+          </label>
+          <p class="rest">{{ slotLabels.evening }} — решта дня</p>
+        </div>
+        @if (slotError(); as e) {
+          <p class="error" role="alert">{{ e }}</p>
+        }
+      </section>
+
+      <section>
+        <h3>Курси ліків</h3>
+        <div class="days">
+          <label>
+            <span class="field-label">Курс триває, поки між прийомами не більше, днів</span>
+            <input
+              #gap
+              type="number"
+              min="1"
+              max="365"
+              inputmode="numeric"
+              [value]="settings.gapDays()"
+              (change)="setDays('gapDays', gap)"
+            />
+          </label>
+          <label>
+            <span class="field-label"
+              >«↺ відновлено», якщо перерва не довша, днів (інакше «▶ знову»)</span
+            >
+            <input
+              #resume
+              type="number"
+              min="1"
+              max="365"
+              inputmode="numeric"
+              [value]="settings.resumeDays()"
+              (change)="setDays('resumeDays', resume)"
+            />
+          </label>
+        </div>
+        <p class="hint">За замовчуванням — {{ defaults.gapDays }} і {{ defaults.resumeDays }}.</p>
+      </section>
+
+      <section>
+        <h3>Групування назв ліків</h3>
+        <p class="hint">
+          Назви з датами й дозами («Препарат А 30 мг», «Вітамін D до 15.02») зводяться до групи
+          автоматично. Тут можна виправити: та сама назва групи об'єднує препарати, порожня доза —
+          без дози.
+        </p>
+        @if (drugNames().length) {
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Назва у файлі</th>
+                  <th>Група</th>
+                  <th>Доза</th>
+                  <th><span class="sr-only">Скинути</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (d of drugNames(); track d.raw) {
+                  <tr [class.changed]="d.overridden">
+                    <td class="raw">{{ d.raw }}</td>
+                    <td>
+                      <input
+                        #g
+                        type="text"
+                        [attr.aria-label]="'Група для «' + d.raw + '»'"
+                        [value]="d.group"
+                        (change)="setDrug(d, g.value, dose.value)"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        #dose
+                        class="dose"
+                        type="text"
+                        inputmode="numeric"
+                        [attr.aria-label]="'Доза для «' + d.raw + '»'"
+                        [value]="d.dose"
+                        (change)="setDrug(d, g.value, dose.value)"
+                      />
+                    </td>
+                    <td>
+                      @if (d.overridden) {
+                        <button
+                          type="button"
+                          class="button ghost small"
+                          [attr.aria-label]="'Повернути автоматичне для «' + d.raw + '»'"
+                          title="Повернути автоматичне"
+                          (click)="settings.clearDrugOverride(d.raw)"
+                        >
+                          ↺
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          @if (overrideCount()) {
+            <p class="hint">Змінено вручну: {{ overrideCount() }}.</p>
+          }
+        } @else {
+          <p class="hint">
+            {{
+              archive.archive()
+                ? 'У файлі немає ліків.'
+                : 'Відкрийте файл, щоб побачити назви ліків.'
+            }}
+          </p>
+        }
+      </section>
+    </div>
+
+    <footer class="foot">
+      <label class="switch">
+        <input
+          #rem
+          type="checkbox"
+          role="switch"
+          [checked]="settings.remember()"
+          (change)="settings.remember.set(rem.checked)"
+        />
+        <span class="track"></span>
+        <span>
+          Запам'ятати налаштування на цьому пристрої
+          <small>Налаштування, слова й тема — не дані з файла.</small>
+        </span>
+      </label>
+      <div class="buttons">
+        @if (confirmWipe()) {
+          <span class="confirm">Видалити файл і налаштування з цього пристрою?</span>
+          <button type="button" class="button danger" (click)="wipe()">Так, видалити</button>
+          <button type="button" class="button" (click)="confirmWipe.set(false)">Ні</button>
+        } @else {
+          <button type="button" class="button" (click)="confirmWipe.set(true)">
+            Видалити збережені дані
+          </button>
+          <button type="button" class="button primary" (click)="close()">Готово</button>
+        }
+      </div>
+    </footer>
+  </div>
+</dialog>

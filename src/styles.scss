@@ -236,6 +236,8 @@ body {
 
 select,
 input[type='date'],
+input[type='time'],
+input[type='number'],
 input[type='text'] {
   font: inherit;
   min-height: 42px;

@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, linkedSignal, signal } from '@angular/core';
-import { buildView, DEFAULT_SETTINGS, DrugEventKind, EVENT_KINDS, lastDays, lastMonths, Period, View } from '../core';
+import { buildView, DrugEventKind, EVENT_KINDS, lastDays, lastMonths, Period, View } from '../core';
 import { ArchiveStore } from './archive.store';
 import { DRUG_DICTIONARY } from './dictionary';
 import { SettingsStore } from './settings.store';
@@ -60,7 +60,6 @@ export class ViewStore {
     const a = this.archive();
     const period = this.period();
     if (!a || !period) return null;
-    const settings = { ...DEFAULT_SETTINGS, keywords: this.settings.keywords() };
-    return buildView(a, this.symptom(), period, settings, DRUG_DICTIONARY);
+    return buildView(a, this.symptom(), period, this.settings.processing(), DRUG_DICTIONARY);
   });
 }

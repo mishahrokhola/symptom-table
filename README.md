@@ -1,26 +1,57 @@
-# symptom-table
+# Таблиця симптомів (symptom-table)
 
-Per-day table and chart for symptom exports from the MyTherapy app — every measurement shown separately, not daily averages.
+Таблиця по днях і графік для CSV-експорту з застосунку MyTherapy: кожен замір симптому окремо, а не середнє за день, поруч — ліки, події курсів і нотатки.
 
-- **Table:** one row per day, each check-in (≈12:00, 17:00, 21:00) in its own column, medications taken that day, notes.
-- **Chart:** one line per check-in time, with markers on days when a medication was started or changed.
+**Сайт:** https://mishahrokhola.github.io/symptom-table/
 
-**Privacy:** the file is processed only in your browser. Nothing is uploaded; data lives in memory and is gone after a reload.
+*English summary below.*
 
-**Site:** https://mishahrokhola.github.io/symptom-table/ (coming soon)
+## Що показує
 
-## How to get the export
+- **Таблиця:** рядок на кожен день; кожна перевірка (≈12:00, 17:00, 21:00) — окрема колонка з тепловою заливкою; ліки, прийняті цього дня; події (▶ перший прийом, ⇄ зміна дози, ↺ відновлення, ■ останній прийом, 💉 укол); нотатки.
+- **Графік:** лінія на кожен час заміру, вертикальні мітки днів старту й зміни препаратів, позначки днів із засобами від нападу та з ключовими словами в нотатках.
+- **Позначки:** слова в нотатках (наприклад, «мігрень») підсвічують день; антидепресанти, засоби від нападу й уколи-профілактика визначаються за вбудованим довідником.
 
-In the MyTherapy app on Android (Ukrainian UI): menu → «План експорту ліків» → «Експорт CSV». The zip lands in Downloads; open it on the site as is (`.zip` or `.csv`).
+Сайт лише показує записані дані й не робить медичних висновків.
 
-## Development
+## Як отримати файл
+
+1. Відкрийте MyTherapy на Android і меню застосунку.
+2. Оберіть «План експорту ліків» → «Експорт CSV».
+3. Архів з'явиться в «Завантаженнях» — відкрийте його на сайті як є (`.zip` або `.csv`).
+
+Немає файла під рукою — натисніть «Спробувати на прикладі» (синтетичні дані).
+
+## Як користуватися
+
+- **Симптом і період:** оберіть симптом і період (місяць, 3, 6 місяців, усе або свій діапазон). У виборі — лише симптоми, які справді оцінювали; рідкісні й ті, що завжди 0, — у вікні біля вибору.
+- **Позначки:** додайте свої слова для нотаток і їхні кольори.
+- **Налаштування:** межі часу замірів, правила курсів ліків, ручне групування назв ліків (наприклад, якщо одну речовину записано під різними назвами).
+- На телефоні таблиця прокручується вбік, дата лишається на місці.
+
+## Приватність
+
+- Файл обробляється **лише у вашому браузері**: без серверів, акаунтів, аналітики й зовнішніх запитів (це забезпечує й Content Security Policy сторінки).
+- За замовчуванням дані живуть лише в пам'яті й зникають після перезавантаження сторінки.
+- **За вашим бажанням:** «Запам'ятати налаштування» зберігає в браузері лише налаштування (слова, кольори, тему тощо), а «Зберегти файл на цьому пристрої» — сам файл (IndexedDB), щоб він відкривався сам. «Видалити збережені дані» прибирає все.
+- Збережене лежить у сховищі браузера для домену `mishahrokhola.github.io` і нікуди не надсилається.
+
+## Розробка
 
 ```bash
 npm install
-npm start          # dev server
-npx ng build       # production build -> dist/symptom-table/browser
+npm start          # dev-сервер
+npx ng build       # прод-збірка -> dist/symptom-table/browser
 ```
 
+Angular, ECharts, fflate; усі бібліотеки — з npm із точними версіями, у бандлі. Деплой — GitHub Actions на GitHub Pages при пуші в `main`.
+
+## English summary
+
+Per-day table and chart for symptom exports from the MyTherapy app: every check-in measurement shown separately (not daily averages), with medications, course events and notes. Everything runs in the browser; nothing is uploaded. Optionally, settings and the file itself can be kept in this browser's storage, with a button to delete them.
+
 ## Disclaimer
+
+Неофіційний, незалежний проєкт. Не пов'язаний із MyTherapy чи smartpatient gmbh і не схвалений ними. Назва «MyTherapy» використовується лише для опису формату файла, який читає сайт. Сайт показує ваші дані й не дає медичних порад.
 
 Unofficial, independent project. Not affiliated with, endorsed by, or connected to MyTherapy or smartpatient gmbh. “MyTherapy” is used only to describe the file format this tool reads. The site displays your data and does not give medical advice.

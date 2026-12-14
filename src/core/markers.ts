@@ -1,6 +1,6 @@
 import { DayRow } from './dayTable';
 import { DrugClassInfo, DrugDictionary } from './dictionary';
-import { DrugAnalysis } from './drugs';
+import { DrugAnalysis, eventLabel } from './drugs';
 import { findStem, keywordStem, normalizeText } from './textMatch';
 
 /** A user keyword looked up in notes ("мігрень"). Configured in the UI, never hard-coded beyond defaults. */
@@ -16,12 +16,12 @@ export interface KeywordHit {
   readonly count: number;
 }
 
-export type AntidepressantChange = 'start' | 'restart' | 'resume' | 'increase';
+export type AntidepressantChange = 'start' | 'restart' | 'resume' | 'increase' | 'decrease' | 'stop';
 
 export interface AntidepressantMark {
   readonly group: string;
   readonly change: AntidepressantChange;
-  /** "▶ Флуоксетин", "⇧ Флуоксетин 20 → 40 мг" */
+  /** "▶ Флуоксетин", "⇧ Флуоксетин 20 → 40 мг", "■ Флуоксетин — останній прийом (курс 2 місяці)" */
   readonly label: string;
 }
 
@@ -145,9 +145,14 @@ export function buildDayMarks(
       else if (e.kind === 'dose_change') {
         const from = doseNumber(e.fromDose);
         const to = doseNumber(e.toDose);
-        if (from !== null && to !== null && to > from) {
-          ad.push({ group: e.group, change: 'increase', label: `⇧ ${e.group} ${e.fromDose} → ${e.toDose}${e.unit ? ' ' + e.unit : ''}` });
+        if (from !== null && to !== null && to !== from) {
+          const up = to > from;
+          const dose = `${e.fromDose} → ${e.toDose}${e.unit ? ' ' + e.unit : ''}`;
+          ad.push({ group: e.group, change: up ? 'increase' : 'decrease', label: `${up ? '⇧' : '⇩'} ${e.group} ${dose}` });
         }
+      } else if (e.kind === 'last') {
+        // "■ Флуоксетин — останній прийом (курс 2 місяці)"
+        ad.push({ group: e.group, change: 'stop', label: `■ ${e.group} — ${eventLabel(e, false).replace(/^■\s*/u, '')}` });
       }
     }
     const injections: InjectionMark[] = [];

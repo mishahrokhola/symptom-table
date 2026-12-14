@@ -72,7 +72,17 @@ function slotCell(values: readonly number[], dark: boolean): Cell {
   return { text: values.map(formatNumber).join(' / '), bg: heatColor(Math.max(...values), dark) };
 }
 
-const AD_TITLES = { start: 'Антидепресант: перший прийом', restart: 'Антидепресант: знову після перерви понад місяць', resume: 'Антидепресант: відновлення', increase: 'Антидепресант: збільшення дози' };
+/** Short marks for the date column: the full text ("(знову)", doses) is in the tooltip. */
+const AD_SYMBOLS = { start: '▶', restart: '▶', resume: '↺', increase: '⇧', decrease: '⇩', stop: '■' } as const;
+
+const AD_TITLES = {
+  start: 'Антидепресант: перший прийом',
+  restart: 'Антидепресант: знову після перерви понад місяць',
+  resume: 'Антидепресант: відновлення',
+  increase: 'Антидепресант: збільшення дози',
+  decrease: 'Антидепресант: зменшення дози',
+  stop: 'Антидепресант: останній прийом курсу',
+} as const;
 
 function badgeOf(cls: DrugClassInfo | undefined): Badge | null {
   if (cls?.antidepressant) return { tag: 'АД', color: AD_COLOR };
@@ -91,7 +101,11 @@ function toDisplay(
   const hasValues = SLOT_IDS.some((s) => row.slots[s].length);
   const chips: Chip[] = [
     ...(marks?.keywords ?? []).map((h) => ({ text: h.keyword.label, color: h.keyword.color, title: `У нотатках: «${h.keyword.label}»` })),
-    ...(marks?.antidepressants ?? []).map((a) => ({ text: `АД ${a.label}`, color: AD_COLOR, title: AD_TITLES[a.change] })),
+    ...(marks?.antidepressants ?? []).map((a) => ({
+      text: `АД ${AD_SYMBOLS[a.change]} ${a.group}`,
+      color: AD_COLOR,
+      title: `${AD_TITLES[a.change]}: ${a.label}`,
+    })),
     ...(marks?.injections ?? []).map((i) => ({
       text: `💉 ${i.group}`,
       color: INJECTION_COLOR,

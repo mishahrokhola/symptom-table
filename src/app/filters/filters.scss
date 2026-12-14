@@ -71,6 +71,11 @@
   flex-wrap: wrap;
   gap: 0 1.4rem;
 }
+.dialog-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
 .marks-button {
   .preview {
     display: inline-flex;
@@ -126,7 +131,11 @@
       width: 100%;
     }
   }
-  .marks-button {
+  .dialog-buttons {
     width: 100%;
+    .button {
+      flex: 1;
+      justify-content: center;
+    }
   }
 }

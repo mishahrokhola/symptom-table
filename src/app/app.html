@@ -1,7 +1,16 @@
 <header class="top">
   <div class="brand">
     <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.8" />
+      <rect
+        x="3"
+        y="3"
+        width="18"
+        height="18"
+        rx="4"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+      />
       <path d="M3 9h18M9 9v12" fill="none" stroke="currentColor" stroke-width="1.8" />
     </svg>
     <h1>Таблиця симптомів</h1>
@@ -11,51 +20,46 @@
     @if (store.archive(); as a) {
       <div class="file" [title]="store.fileName()">
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M6 3h8l4 4v14H6z M14 3v4h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+          <path
+            d="M6 3h8l4 4v14H6z M14 3v4h4"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linejoin="round"
+          />
         </svg>
         <span class="name">{{ store.fileName() }}</span>
         <span class="count">{{ a.summary.rowCount }} {{ recordWord(a.summary.rowCount) }}</span>
       </div>
-      <button type="button" class="button small" (click)="store.clear()">Інший файл</button>
+      <button type="button" class="button small" (click)="store.clear()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M12 15V4M7.5 8.5 12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        Інший файл
+      </button>
     }
 
-    <div class="segmented theme" role="radiogroup" aria-label="Тема">
-      @for (m of themeModes; track m.id) {
-        <button
-          type="button"
-          role="radio"
-          [attr.aria-checked]="theme.mode() === m.id"
-          [attr.aria-label]="m.label"
-          [title]="m.label"
-          (click)="theme.mode.set(m.id)"
-        >
-          @switch (m.id) {
-            @case ('system') {
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8" />
-                <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />
-              </svg>
-            }
-            @case ('light') {
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8" />
-                <path
-                  d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                />
-              </svg>
-            }
-            @case ('dark') {
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
-              </svg>
-            }
-          }
-        </button>
-      }
-    </div>
+    <button
+      type="button"
+      class="button small settings"
+      aria-haspopup="dialog"
+      aria-label="Налаштування"
+      title="Налаштування"
+      (click)="settingsDialog.open()"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M10.20 4.51 L10.44 2.12 L13.56 2.12 L13.80 4.51 L16.02 5.43 L17.88 3.91 L20.09 6.12 L18.57 7.98 L19.49 10.20 L21.88 10.44 L21.88 13.56 L19.49 13.80 L18.57 16.02 L20.09 17.88 L17.88 20.09 L16.02 18.57 L13.80 19.49 L13.56 21.88 L10.44 21.88 L10.20 19.49 L7.98 18.57 L6.12 20.09 L3.91 17.88 L5.43 16.02 L4.51 13.80 L2.12 13.56 L2.12 10.44 L4.51 10.20 L5.43 7.98 L3.91 6.12 L6.12 3.91 L7.98 5.43 Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+        <circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6" />
+      </svg>
+      <span class="label">Налаштування</span>
+    </button>
   </div>
 </header>
 
@@ -74,7 +78,9 @@
   }
 </main>
 
+<app-settings-dialog #settingsDialog />
+
 <footer class="foot">
-  Неофіційний інструмент для перегляду CSV-експорту із застосунку MyTherapy. Не пов'язаний із MyTherapy чи smartpatient
-  gmbh. Сайт лише показує ваші дані й не дає медичних порад.
+  Неофіційний інструмент для перегляду CSV-експорту із застосунку MyTherapy. Не пов'язаний із
+  MyTherapy чи smartpatient gmbh. Сайт лише показує ваші дані й не дає медичних порад.
 </footer>
