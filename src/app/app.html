@@ -1,15 +1,67 @@
 <header class="top">
-  <h1>Таблиця симптомів</h1>
-  @if (store.archive()) {
-    <button type="button" class="button" (click)="store.clear()">Завантажити інший файл</button>
-  }
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="1.8" />
+      <path d="M3 9h18M9 9v12" fill="none" stroke="currentColor" stroke-width="1.8" />
+    </svg>
+    <h1>Таблиця симптомів</h1>
+  </div>
+
+  <div class="actions">
+    @if (store.archive(); as a) {
+      <div class="file" [title]="store.fileName()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 3h8l4 4v14H6z M14 3v4h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+        </svg>
+        <span class="name">{{ store.fileName() }}</span>
+        <span class="count">{{ a.summary.rowCount }} записів</span>
+      </div>
+      <button type="button" class="button small" (click)="store.clear()">Інший файл</button>
+    }
+
+    <div class="segmented theme" role="radiogroup" aria-label="Тема">
+      @for (m of themeModes; track m.id) {
+        <button
+          type="button"
+          role="radio"
+          [attr.aria-checked]="theme.mode() === m.id"
+          [attr.aria-label]="m.label"
+          [title]="m.label"
+          (click)="theme.mode.set(m.id)"
+        >
+          @switch (m.id) {
+            @case ('system') {
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8" />
+                <path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" />
+              </svg>
+            }
+            @case ('light') {
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8" />
+                <path
+                  d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                />
+              </svg>
+            }
+            @case ('dark') {
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+              </svg>
+            }
+          }
+        </button>
+      }
+    </div>
+  </div>
 </header>
 
 <main>
-  @if (store.archive(); as a) {
-    <p class="file">Файл: {{ store.fileName() }} · записів: {{ a.summary.rowCount }}</p>
+  @if (store.archive()) {
     <app-filters />
-    <app-markers />
     <!-- ECharts is loaded in its own chunk once the chart area is about to be seen. -->
     @defer (on viewport) {
       <app-chart />
@@ -24,5 +76,5 @@
 
 <footer class="foot">
   Неофіційний інструмент для перегляду CSV-експорту із застосунку MyTherapy. Не пов'язаний із MyTherapy чи smartpatient
-  gmbh.
+  gmbh. Сайт лише показує ваші дані й не дає медичних порад.
 </footer>

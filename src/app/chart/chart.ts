@@ -192,6 +192,27 @@ function buildOption(view: View, data: ChartData, p: Palette, narrow: boolean, l
     },
   };
 
+  const acuteColor = onTheme(ACUTE_COLOR, p, 0.35);
+  // Same legend name as the markers below, so one legend click hides both.
+  const acuteLines = {
+    type: 'line',
+    name: ACUTE_SERIES,
+    data: [],
+    xAxisIndex: 0,
+    yAxisIndex: 0,
+    color: acuteColor,
+    silent: true,
+    z: 1,
+    markLine: {
+      silent: true,
+      symbol: ['none', 'none'],
+      animation: false,
+      label: { show: false },
+      lineStyle: { color: acuteColor, type: 'solid', width: 1.5, opacity: p.dark ? 0.6 : 0.5 },
+      data: data.acute.map((a) => ({ xAxis: a.x })),
+    },
+  };
+
   const acuteSeries = {
     type: 'scatter',
     name: ACUTE_SERIES,
@@ -200,7 +221,7 @@ function buildOption(view: View, data: ChartData, p: Palette, narrow: boolean, l
     data: data.acute.map((a) => [a.x, 0.5]),
     symbol: 'triangle',
     symbolSize: 9,
-    color: onTheme(ACUTE_COLOR, p, 0.35),
+    color: acuteColor,
     emphasis: { disabled: true },
   };
 
@@ -295,7 +316,8 @@ function buildOption(view: View, data: ChartData, p: Palette, narrow: boolean, l
         return row ? tooltipHtml(row, view.marks.get(date), p) : '';
       },
     },
-    series: [...slotSeries, decorations, acuteSeries],
+    // Slot lines first: the zoom slider previews the first series.
+    series: [...slotSeries, acuteLines, decorations, acuteSeries],
   };
 }
 

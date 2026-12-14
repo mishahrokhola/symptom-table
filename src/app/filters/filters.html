@@ -1,65 +1,89 @@
 @if (store.archive(); as a) {
-  <div class="filters">
-    <label class="field">
-      <span>Симптом</span>
-      <select #sym (change)="store.symptom.set(sym.value)">
-        @for (s of a.symptoms; track s) {
-          <option [value]="s" [selected]="s === store.symptom()">{{ s }}</option>
-        }
-      </select>
-    </label>
+  <section class="card filters" aria-label="Фільтри">
+    <div class="row">
+      <label class="field symptom">
+        <span class="field-label">Симптом</span>
+        <select #sym (change)="store.symptom.set(sym.value)">
+          @for (s of a.symptoms; track s) {
+            <option [value]="s" [selected]="s === store.symptom()">{{ s }}</option>
+          }
+        </select>
+      </label>
 
-    <fieldset class="field">
-      <legend>Період</legend>
-      <div class="chips" role="radiogroup">
-        @for (p of presets; track p.id) {
-          <button
-            type="button"
-            class="chip"
-            role="radio"
-            [attr.aria-checked]="store.preset() === p.id"
-            [class.active]="store.preset() === p.id"
-            (click)="setPreset(p.id)"
-          >
-            {{ p.label }}
-          </button>
-        }
+      <div class="field period">
+        <span class="field-label" id="period-label">Період</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="period-label">
+          @for (p of presets; track p.id) {
+            <button type="button" role="radio" [attr.aria-checked]="store.preset() === p.id" (click)="setPreset(p.id)">
+              {{ p.label }}
+            </button>
+          }
+        </div>
       </div>
-      @if (store.preset() === 'custom') {
-        <div class="range">
+    </div>
+
+    @if (store.preset() === 'custom') {
+      <div class="range">
+        <label>
+          <span class="field-label">Від</span>
           <input
             #from
             type="date"
-            aria-label="Від"
             [min]="a.summary.start"
             [max]="a.summary.end"
             [value]="store.customFrom()"
             (change)="store.customFrom.set(from.value)"
           />
-          <span>—</span>
+        </label>
+        <label>
+          <span class="field-label">До</span>
           <input
             #to
             type="date"
-            aria-label="До"
             [min]="a.summary.start"
             [max]="a.summary.end"
             [value]="store.customTo()"
             (change)="store.customTo.set(to.value)"
           />
-        </div>
-      }
-    </fieldset>
+        </label>
+      </div>
+    }
 
-    <div class="field toggles">
-      <label><input #sk type="checkbox" [checked]="store.showSkipped()" (change)="store.showSkipped.set(sk.checked)" /> Пропущені ліки</label>
-      <label><input #av type="checkbox" [checked]="store.showAverage()" (change)="store.showAverage.set(av.checked)" /> Середнє за день</label>
+    <div class="row bottom">
+      <div class="switches">
+        <label class="switch">
+          <input #sk type="checkbox" role="switch" [checked]="store.showSkipped()" (change)="store.showSkipped.set(sk.checked)" />
+          <span class="track"></span>
+          Пропущені ліки
+        </label>
+        <label class="switch">
+          <input #av type="checkbox" role="switch" [checked]="store.showAverage()" (change)="store.showAverage.set(av.checked)" />
+          <span class="track"></span>
+          Середнє за день
+        </label>
+      </div>
+
+      <button type="button" class="button marks-button" aria-haspopup="dialog" (click)="marks.open()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H12l8 8-8 8-8-8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+          <circle cx="8.5" cy="8.5" r="1.5" fill="currentColor" />
+        </svg>
+        Позначки
+        <span class="preview" aria-hidden="true">
+          @for (k of settings.keywords(); track k.id) {
+            <span class="dot" [style.background]="k.color"></span>
+          }
+        </span>
+      </button>
     </div>
-  </div>
 
-  @if (store.period(); as p) {
-    <p class="period">
-      {{ formatDate(p.from) }} — {{ formatDate(p.to) }}
-      <span class="muted">· дані у файлі: {{ formatDate(a.summary.start) }} — {{ formatDate(a.summary.end) }}</span>
-    </p>
-  }
+    @if (store.period(); as p) {
+      <p class="summary">
+        <b>{{ formatDate(p.from) }} — {{ formatDate(p.to) }}</b>
+        <span class="muted"> · {{ periodDays() }} · у файлі {{ formatDate(a.summary.start) }} — {{ formatDate(a.summary.end) }}</span>
+      </p>
+    }
+  </section>
+
+  <app-markers-dialog #marks />
 }

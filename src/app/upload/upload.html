@@ -1,31 +1,84 @@
+<section class="intro">
+  <h2>Відкрийте експорт MyTherapy</h2>
+  <p>Таблиця по днях і графік: кожен замір симптому окремо, поруч — ліки, події та нотатки.</p>
+</section>
+
 <section
-  class="drop"
+  class="drop card"
   [class.over]="dragOver()"
+  [class.busy]="store.loading()"
+  [attr.aria-busy]="store.loading()"
   (dragover)="onDragOver($event)"
   (dragleave)="dragOver.set(false)"
   (drop)="onDrop($event)"
 >
-  <p class="lead">Перетягніть сюди архів експорту MyTherapy (.zip або .csv)</p>
-  <label class="button primary">
-    Вибрати файл
-    <input #file type="file" accept=".zip,.csv" (change)="onPick(file)" hidden />
-  </label>
-  <button type="button" class="button" (click)="store.loadSample()">Спробувати на прикладі</button>
   @if (store.loading()) {
-    <p class="status">Обробка…</p>
-  }
-  @if (store.error(); as err) {
-    <p class="error" role="alert">{{ err }}</p>
+    <span class="spinner" aria-hidden="true"></span>
+    <p class="lead">Обробка файла…</p>
+  } @else {
+    <svg class="icon" viewBox="0 0 48 48" aria-hidden="true">
+      <path
+        d="M14 34h-2a8 8 0 0 1-1-15.9A12 12 0 0 1 34.3 15 9.5 9.5 0 0 1 36 34h-2"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path d="M24 40V24m0 0-6 6m6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+    <p class="lead">Перетягніть файл сюди</p>
+    <p class="or">або</p>
+    <label class="button primary">
+      Вибрати файл
+      <input #file type="file" accept=".zip,.csv" (change)="onPick(file)" hidden />
+    </label>
+    <p class="formats">Архів <b>.zip</b> або файл <b>.csv</b> з експорту MyTherapy</p>
   }
 </section>
 
-<p class="privacy">
-  🔒 Файл обробляється лише у вашому браузері й нікуди не надсилається. Після перезавантаження сторінки дані зникають.
+@if (store.error(); as err) {
+  <div class="alert" role="alert">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8" />
+      <path d="M12 7.5v5.5M12 16.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+    </svg>
+    <span>{{ err }}</span>
+  </div>
+}
+
+<p class="sample">
+  Немає файла під рукою?
+  <button type="button" class="link" [disabled]="store.loading()" (click)="store.loadSample()">Спробувати на прикладі</button>
 </p>
 
-<details class="howto">
-  <summary>Як отримати експорт з MyTherapy</summary>
-  <p>
-    У застосунку MyTherapy на Android: меню → «План експорту ліків» → «Експорт CSV». Файл з'явиться в «Завантаженнях».
-  </p>
-</details>
+<div class="info">
+  <section class="card tile">
+    <svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+      <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+    </svg>
+    <div>
+      <h3>Дані не покидають пристрій</h3>
+      <p>
+        Файл обробляється лише у вашому браузері: без серверів, акаунтів і аналітики. Після перезавантаження сторінки
+        дані зникають.
+      </p>
+    </div>
+  </section>
+
+  <section class="card tile">
+    <svg class="tile-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="6.5" y="2.5" width="11" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8" />
+      <path d="M10.5 18.5h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+    </svg>
+    <div>
+      <h3>Як отримати файл</h3>
+      <ol class="steps">
+        <li>Відкрийте MyTherapy на Android і меню застосунку.</li>
+        <li>Оберіть «План експорту ліків» → «Експорт CSV».</li>
+        <li>Файл з'явиться в «Завантаженнях» — відкрийте його тут.</li>
+      </ol>
+    </div>
+  </section>
+</div>

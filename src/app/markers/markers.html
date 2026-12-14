@@ -1,65 +1,145 @@
-<details class="panel">
-  <summary>
-    Позначки
-    <span class="preview">
-      @for (k of settings.keywords(); track k.id) {
-        <span class="chip" [style.--c]="k.color">{{ k.label }}</span>
-      }
-      <span class="chip" [style.--c]="adColor">АД</span>
-      <span class="chip" [style.--c]="acuteColor">Зн</span>
-    </span>
-  </summary>
+<dialog #dialog class="dialog" aria-labelledby="marks-title" (click)="onBackdrop($event)" (close)="onClose()">
+  <div class="sheet">
+    <header class="head">
+      <h2 id="marks-title">Позначки</h2>
+      <button type="button" class="button ghost icon-only" aria-label="Закрити" (click)="close()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
+    </header>
 
-  <p class="hint">
-    Дні, коли слово трапляється в нотатках, підсвічуються кольором (будь-яке закінчення: «мігрень», «мігрені»,
-    «мігренню»).
-  </p>
+    <div class="body">
+      <section>
+        <h3>Слова в нотатках</h3>
+        <p class="hint">
+          Якщо слово є в нотатці дня, рядок таблиці й колонка на графіку підсвічуються його кольором. Шукається з будь-яким
+          закінченням: «мігрень» знайде й «мігрені», і «мігренню».
+        </p>
 
-  <ul class="list">
-    @for (k of settings.keywords(); track k.id) {
-      <li>
-        <span class="swatch" [style.background]="k.color"></span>
-        <span class="label">{{ k.label }}</span>
-        <select #c [attr.aria-label]="'Колір для ' + k.label" (change)="settings.setColor(k.id, c.value)">
-          @for (p of palette; track p.color) {
-            <option [value]="p.color" [selected]="p.color === k.color">{{ p.name }}</option>
+        <form class="add" (submit)="$event.preventDefault(); add(word)">
+          <input #word type="text" placeholder="Нове слово, напр. «нудота»" aria-label="Нове слово" autocomplete="off" />
+          <button type="submit" class="button">Додати</button>
+        </form>
+        <ul class="words">
+          @for (k of settings.keywords(); track k.id) {
+            @if (editing() === k.id) {
+              <li class="word editing">
+                <form class="edit" (submit)="$event.preventDefault(); save(k.id, label)">
+                  <input
+                    #label
+                    type="text"
+                    [value]="k.label"
+                    [attr.aria-label]="'Нова назва для «' + k.label + '»'"
+                    autocomplete="off"
+                    (keydown.escape)="$event.preventDefault(); $event.stopPropagation(); cancel()"
+                  />
+                  <div class="swatches" role="radiogroup" aria-label="Колір">
+                    @for (p of palette; track p.color) {
+                      <button
+                        type="button"
+                        class="swatch"
+                        role="radio"
+                        [style.--c]="p.color"
+                        [attr.aria-checked]="p.color === draftColor()"
+                        [attr.aria-label]="p.name"
+                        [title]="p.name"
+                        (click)="draftColor.set(p.color)"
+                      ></button>
+                    }
+                  </div>
+                  @if (editError()) {
+                    <p class="edit-error" role="alert">{{ editError() }}</p>
+                  }
+                  <div class="edit-buttons">
+                    <button type="button" class="button small" (click)="cancel()">Скасувати</button>
+                    <button type="submit" class="button small primary">Зберегти</button>
+                  </div>
+                </form>
+              </li>
+            } @else {
+              <li class="word">
+                <span class="tag" [style.--c]="k.color">{{ k.label }}</span>
+                <button
+                  type="button"
+                  class="button ghost icon-only"
+                  [attr.aria-label]="'Змінити «' + k.label + '»'"
+                  title="Змінити назву або колір"
+                  (click)="edit(k)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z M13.5 6.5l4 4"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="button ghost icon-only"
+                  [attr.aria-label]="'Прибрати «' + k.label + '»'"
+                  title="Прибрати"
+                  (click)="settings.removeKeyword(k.id)"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path
+                      d="M5 7h14M10 7V5h4v2M7.5 7l.8 12h7.4l.8-12"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </button>
+              </li>
+            }
+          } @empty {
+            <li class="empty">Слів поки немає.</li>
           }
-        </select>
-        <button type="button" class="remove" [attr.aria-label]="'Прибрати ' + k.label" (click)="settings.removeKeyword(k.id)">
-          ×
-        </button>
-      </li>
-    }
-  </ul>
+        </ul>
+        @if (settings.keywords().length > 1) {
+          <p class="hint small">Якщо в один день трапилося кілька слів, рядок бере колір того, що вище в списку.</p>
+        }
+      </section>
 
-  <form class="add" (submit)="$event.preventDefault(); add(word)">
-    <input #word type="text" placeholder="Слово з нотаток" aria-label="Нове слово" autocomplete="off" />
-    <span class="swatch" [style.background]="newColor()"></span>
-    <select #nc aria-label="Колір" (change)="newColor.set(nc.value)">
-      @for (p of palette; track p.color) {
-        <option [value]="p.color" [selected]="p.color === newColor()">{{ p.name }}</option>
-      }
-    </select>
-    <button type="submit" class="button">Додати</button>
-  </form>
+      <section>
+        <h3>Автоматично за довідником ліків</h3>
+        <dl class="auto">
+          <dt><span class="badge" [style.--c]="adColor">АД</span></dt>
+          <dd>
+            <b>Антидепресанти.</b> У таблиці виділені окремо. Дні першого прийому, повернення після перерви,
+            відновлення й збільшення дози підсвічені в таблиці й на графіку.
+          </dd>
+          <dt>
+            <span class="badge" [style.--c]="acuteColor">Зн</span><span class="badge" [style.--c]="acuteColor">Т</span>
+          </dt>
+          <dd>
+            <b>Засоби від нападу</b> (знеболювальні, триптани). У таблиці виділені окремо, біля дати — скільки прийнято
+            за день. На графіку — лінія й ▲ унизу.
+          </dd>
+        </dl>
+      </section>
+    </div>
 
-  <p class="hint">
-    <span class="chip" [style.--c]="adColor">АД</span> — антидепресанти (за вбудованим довідником): у таблиці виділені
-    окремо; дні першого прийому, відновлення та збільшення дози позначені.
-  </p>
-
-  <p class="hint">
-    <span class="chip" [style.--c]="acuteColor">Зн</span> <span class="chip" [style.--c]="acuteColor">Т</span> — засоби
-    від нападу (знеболювальні, триптани) за тим самим довідником: у таблиці виділені окремо, біля дати — скільки
-    прийнято за день.
-  </p>
-
-  <div class="storage">
-    <label>
-      <input #rem type="checkbox" [checked]="settings.remember()" (change)="settings.remember.set(rem.checked)" />
-      Запам'ятати налаштування на цьому пристрої
-    </label>
-    <button type="button" class="button" (click)="settings.reset()">Скинути</button>
+    <footer class="foot">
+      <label class="switch">
+        <input #rem type="checkbox" role="switch" [checked]="settings.remember()" (change)="settings.remember.set(rem.checked)" />
+        <span class="track"></span>
+        <span>
+          Запам'ятати налаштування на цьому пристрої
+          <small>Лише слова, кольори й тема — не дані з файла.</small>
+        </span>
+      </label>
+      <div class="buttons">
+        <button type="button" class="button" (click)="settings.reset()">Скинути</button>
+        <button type="button" class="button primary" (click)="close()">Готово</button>
+      </div>
+    </footer>
   </div>
-  <p class="hint small">Зберігаються лише слова й кольори, не дані з файлу.</p>
-</details>
+</dialog>
+

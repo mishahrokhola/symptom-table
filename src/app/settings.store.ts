@@ -7,7 +7,11 @@ const STORAGE_KEY = 'symptom-table.settings.v1';
 interface StoredSettings {
   readonly v: 1;
   readonly keywords: readonly Keyword[];
+  readonly theme?: ThemeMode;
 }
+
+/** "system" follows the device setting. */
+export type ThemeMode = 'system' | 'light' | 'dark';
 
 /** Keyword colours; red is reserved for the default "мігрень". None clash with slot colours. */
 export const KEYWORD_PALETTE: readonly { color: string; name: string }[] = [
@@ -37,12 +41,14 @@ export class SettingsStore {
   /** Consent to keep settings on this device. */
   readonly remember = signal(this.stored !== null);
   readonly keywords = signal<readonly Keyword[]>(this.stored?.keywords ?? DEFAULT_SETTINGS.keywords);
+  readonly theme = signal<ThemeMode>(this.stored?.theme ?? 'system');
 
   constructor() {
     effect(() => {
       const keywords = this.keywords();
+      const theme = this.theme();
       try {
-        if (this.remember()) localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, keywords } satisfies StoredSettings));
+        if (this.remember()) localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, keywords, theme } satisfies StoredSettings));
         else localStorage.removeItem(STORAGE_KEY);
       } catch {
         // Storage may be unavailable (private mode); settings then live in memory only.
@@ -58,18 +64,26 @@ export class SettingsStore {
     this.keywords.update((list) => [...list, { id, label: text, color }]);
   }
 
-  removeKeyword(id: string): void {
-    this.keywords.update((list) => list.filter((k) => k.id !== id));
+  /** Rename and recolour a word. Returns an error message for the user, or null on success. */
+  updateKeyword(id: string, label: string, color: string): string | null {
+    const text = label.replace(/\s+/g, ' ').trim();
+    if (!text) return 'Назва не може бути порожньою.';
+    if (this.keywords().some((k) => k.id !== id && k.label.toLowerCase() === text.toLowerCase())) {
+      return 'Таке слово вже є.';
+    }
+    this.keywords.update((list) => list.map((k) => (k.id === id ? { ...k, label: text, color } : k)));
+    return null;
   }
 
-  setColor(id: string, color: string): void {
-    this.keywords.update((list) => list.map((k) => (k.id === id ? { ...k, color } : k)));
+  removeKeyword(id: string): void {
+    this.keywords.update((list) => list.filter((k) => k.id !== id));
   }
 
   /** Forget everything stored and go back to defaults. */
   reset(): void {
     this.remember.set(false);
     this.keywords.set(DEFAULT_SETTINGS.keywords);
+    this.theme.set('system');
   }
 
   nextFreeColor(): string {

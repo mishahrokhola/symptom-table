@@ -6,13 +6,19 @@
   margin: 0.2rem 0 0.6rem;
   font-size: 0.9rem;
 }
+/*
+ * No inner vertical scroll: the table grows with the page. When it is wider than the page it scrolls
+ * sideways with the date column pinned. (The header cannot stick to the page top inside a horizontal
+ * scroll container; that is the trade-off.)
+ */
 .scroll {
-  overflow: auto;
-  max-height: 80vh;
+  overflow-x: auto;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 12px;
+  background: var(--surface);
   -webkit-overflow-scrolling: touch;
 }
+
 table {
   border-collapse: separate;
   border-spacing: 0;
@@ -27,9 +33,6 @@ td {
   text-align: left;
 }
 thead th {
-  position: sticky;
-  top: 0;
-  z-index: 2;
   background: var(--surface-2);
   font-weight: 600;
   white-space: nowrap;

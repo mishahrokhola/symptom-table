@@ -1,35 +1,148 @@
 :host {
   display: block;
-  max-width: 640px;
-  margin: 2rem auto;
+  max-width: 760px;
+  margin: 1.5rem auto 0;
+}
+.intro {
+  text-align: center;
+  margin-bottom: 1.2rem;
+  h2 {
+    font-size: 1.6rem;
+    margin: 0.4rem 0 0.4rem;
+  }
+  p {
+    margin: 0 auto;
+    max-width: 34rem;
+    color: var(--muted);
+  }
 }
 .drop {
-  border: 2px dashed var(--border);
-  border-radius: 16px;
-  padding: 2.5rem 1.5rem;
-  text-align: center;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
   align-items: center;
-  transition: background 0.15s;
+  gap: 0.4rem;
+  padding: 2.4rem 1.5rem 2rem;
+  text-align: center;
+  border: 2px dashed var(--border);
+  box-shadow: none;
+  min-height: 300px;
+  justify-content: center;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 .drop.over {
   background: var(--accent-soft);
   border-color: var(--accent);
 }
-.lead {
-  font-size: 1.1rem;
-  margin: 0 0 0.5rem;
+.icon {
+  width: 56px;
+  height: 56px;
+  color: var(--accent);
+  margin-bottom: 0.2rem;
 }
-.privacy {
+.lead {
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin: 0;
+}
+.or {
+  margin: 0.1rem 0 0.4rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.formats {
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.spinner {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 4px solid var(--accent-soft);
+  border-top-color: var(--accent);
+  animation: spin 0.8s linear infinite;
+  margin-bottom: 0.5rem;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 2.4s;
+  }
+}
+.alert {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  margin-top: 0.9rem;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--surface));
+  background: color-mix(in srgb, var(--danger) 9%, var(--surface));
+  color: var(--fg);
+  svg {
+    width: 22px;
+    height: 22px;
+    flex: none;
+    color: var(--danger);
+  }
+}
+.sample {
   text-align: center;
   color: var(--muted);
+  margin: 1rem 0 1.4rem;
 }
-.error {
-  color: var(--danger);
+.info {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.9rem;
 }
-.howto {
-  margin-top: 1rem;
+.tile {
+  display: flex;
+  gap: 0.8rem;
+  padding: 1rem 1.1rem;
+  h3 {
+    margin: 0.1rem 0 0.35rem;
+    font-size: 1rem;
+  }
+  p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+}
+.tile-icon {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  color: var(--accent);
+}
+.steps {
+  margin: 0;
+  padding-left: 1.2rem;
   color: var(--muted);
+  font-size: 0.92rem;
+  li + li {
+    margin-top: 0.2rem;
+  }
+}
+@media (max-width: 640px) {
+  :host {
+    margin-top: 0.8rem;
+  }
+  .intro h2 {
+    font-size: 1.35rem;
+  }
+  .drop {
+    min-height: 240px;
+    padding: 1.8rem 1rem 1.5rem;
+  }
+  .info {
+    grid-template-columns: 1fr;
+  }
 }
