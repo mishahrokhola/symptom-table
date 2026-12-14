@@ -3,7 +3,7 @@ import { eventLabel } from './drugs';
 import { SlotId } from './symptoms';
 
 export const EMPTY_CELL = '—';
-const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+export const WEEKDAY_LABELS: readonly string[] = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
 
 /** "2026-08-03" -> "03.08.2026" */
 export function formatDate(iso: string): string {
@@ -12,7 +12,7 @@ export function formatDate(iso: string): string {
 
 /** "Пн 03.08.2026" */
 export function formatDayLabel(row: Pick<DayRow, 'date' | 'weekday'>): string {
-  return `${WEEKDAYS[row.weekday]} ${formatDate(row.date)}`;
+  return `${WEEKDAY_LABELS[row.weekday]} ${formatDate(row.date)}`;
 }
 
 export function formatNumber(v: number): string {

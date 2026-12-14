@@ -1,0 +1,82 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: flex-end;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.field > span,
+legend {
+  font-size: 0.85rem;
+  color: var(--muted);
+  padding: 0;
+}
+select,
+input[type='date'] {
+  font: inherit;
+  min-height: 40px;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--fg);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.chip {
+  font: inherit;
+  min-height: 40px;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--fg);
+  cursor: pointer;
+}
+.chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.range {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+  flex-wrap: wrap;
+}
+.toggles {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  label {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 40px;
+    cursor: pointer;
+  }
+  input {
+    width: 18px;
+    height: 18px;
+  }
+}
+.period {
+  margin: 0.8rem 0 0.4rem;
+  font-weight: 600;
+}
+.muted {
+  font-weight: 400;
+  color: var(--muted);
+}

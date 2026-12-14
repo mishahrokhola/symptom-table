@@ -1,4 +1,4 @@
-import { daysBetween } from './datetime';
+import { addDays, addMonths, daysBetween } from './datetime';
 import { byActual, collapseWhitespace, TherapyRecord } from './records';
 
 export interface NormalizedDrugName {
@@ -26,8 +26,12 @@ export function normalizeDrugName(raw: string): NormalizedDrugName {
   return { group: m[1]!, dose: m[2]!.replace(/[^0-9]/g, ''), doseUnit: m[3] ?? null };
 }
 
-export type DrugEventKind = 'first' | 'resumed' | 'dose_change' | 'last';
-export const EVENT_KINDS: readonly DrugEventKind[] = ['first', 'resumed', 'dose_change', 'last'];
+/**
+ * first: start of the first course; resumed: a new course within `resumeDays` of the previous one;
+ * restarted: a new course after a longer break; dose_change; last: end of a finished course.
+ */
+export type DrugEventKind = 'first' | 'restarted' | 'resumed' | 'dose_change' | 'last';
+export const EVENT_KINDS: readonly DrugEventKind[] = ['first', 'restarted', 'resumed', 'dose_change', 'last'];
 
 export interface DrugEvent {
   readonly date: string;
@@ -36,6 +40,8 @@ export interface DrugEvent {
   readonly fromDose: string | null;
   readonly toDose: string | null;
   readonly unit: string | null;
+  /** resumed / restarted: last intake day of the previous course; last: first day of the finished course. */
+  readonly since: string | null;
 }
 
 export interface DrugGroupInfo {
@@ -54,6 +60,8 @@ export interface DrugNameInfo extends NormalizedDrugName {
 export interface DrugAnalysisOptions {
   readonly gapDays: number;
   readonly ongoingDays: number;
+  /** A new course starting at most this many days after the previous one is "resumed", later ones "restarted". */
+  readonly resumeDays: number;
   readonly overrides?: DrugOverrides;
 }
 
@@ -130,8 +138,15 @@ export function analyzeDrugs(
   }
 
   const events: DrugEvent[] = [];
-  const ev = (date: string, group: string, kind: DrugEventKind, fromDose: string | null = null, toDose: string | null = null, unit: string | null = null) =>
-    events.push({ date, group, kind, fromDose, toDose, unit });
+  const ev = (
+    date: string,
+    group: string,
+    kind: DrugEventKind,
+    fromDose: string | null = null,
+    toDose: string | null = null,
+    unit: string | null = null,
+    since: string | null = null,
+  ) => events.push({ date, group, kind, fromDose, toDose, unit, since });
 
   for (const [g, info] of groups) {
     if (info.asNeeded) continue;
@@ -147,8 +162,12 @@ export function analyzeDrugs(
       else courses.push([d, d]);
     }
     courses.forEach(([a, b], i) => {
-      ev(a, g, i === 0 ? 'first' : 'resumed');
-      if (daysBetween(b, archiveEnd) > options.ongoingDays) ev(b, g, 'last');
+      if (i === 0) ev(a, g, 'first');
+      else {
+        const prevEnd = courses[i - 1]![1];
+        ev(a, g, daysBetween(prevEnd, a) > options.resumeDays ? 'restarted' : 'resumed', null, null, null, prevEnd);
+      }
+      if (daysBetween(b, archiveEnd) > options.ongoingDays) ev(b, g, 'last', null, null, null, a);
     });
 
     let prev: string | null = null;
@@ -171,18 +190,61 @@ export function analyzeDrugs(
 
 const EVENT_MARKS: Record<DrugEventKind, string> = {
   first: '▶ вперше',
+  restarted: '▶ знову',
   resumed: '↺ відновлено',
   dose_change: '⇄',
   last: '■ останній прийом',
 };
 
+/** Text after the mark: "30 → 60 мг", "(востаннє 14.02.2025)", "(курс 2 місяці)"; null when there is none. */
+function eventDetail(e: DrugEvent): string | null {
+  switch (e.kind) {
+    case 'dose_change': {
+      const unit = e.unit ? ` ${e.unit}` : '';
+      return `${formatDose(e.fromDose)} → ${formatDose(e.toDose)}${unit}`;
+    }
+    case 'restarted':
+      if (!e.since) return null;
+      return `(востаннє ${shortDate(e.since)})`;
+    case 'last':
+      if (!e.since) return null;
+      return `(курс ${formatDuration(e.since, e.date)})`;
+    default:
+      return null;
+  }
+}
+
 /** Human label for an event, e.g. "Препарат А: ⇄ 30 → 60 мг". */
 export function eventLabel(e: DrugEvent, withGroup = true): string {
-  const body =
-    e.kind === 'dose_change'
-      ? `${EVENT_MARKS.dose_change} ${formatDose(e.fromDose)} → ${formatDose(e.toDose)}${e.unit ? ' ' + e.unit : ''}`
-      : EVENT_MARKS[e.kind];
-  return withGroup ? `${e.group}: ${body}` : body;
+  const detail = eventDetail(e);
+  const body = detail === null ? EVENT_MARKS[e.kind] : `${EVENT_MARKS[e.kind]} ${detail}`;
+  if (!withGroup) return body;
+  return `${e.group}: ${body}`;
+}
+
+/** "2025-02-14" -> "14.02.2025". */
+function shortDate(iso: string): string {
+  const [y, m, d] = iso.split('-');
+  return `${d}.${m}.${y}`;
+}
+
+/** "12 днів", "2 місяці і 5 днів": Intl handles Ukrainian plural forms and skips zero units. */
+const DURATION = new Intl.DurationFormat('uk', { style: 'long' });
+
+/**
+ * Length of a span of calendar days, both ends included, in calendar months:
+ * "12 днів", "2 місяці і 5 днів", "1 рік і 3 місяці" (days are dropped once it is a year or more).
+ */
+export function formatDuration(fromIso: string, toIso: string): string {
+  const endExclusive = addDays(toIso, 1);
+  let months =
+    (Number(endExclusive.slice(0, 4)) - Number(fromIso.slice(0, 4))) * 12 +
+    (Number(endExclusive.slice(5, 7)) - Number(fromIso.slice(5, 7)));
+  if (addMonths(fromIso, months) > endExclusive) months--;
+  const days = daysBetween(addMonths(fromIso, months), endExclusive);
+  const years = Math.floor(months / 12);
+  if (years > 0) return DURATION.format({ years, months: months % 12 });
+  return DURATION.format({ months, days });
 }
 
 /** "20000" -> "20 000" for readability. */

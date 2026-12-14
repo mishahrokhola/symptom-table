@@ -1,0 +1,65 @@
+@if (store.archive(); as a) {
+  <div class="filters">
+    <label class="field">
+      <span>Симптом</span>
+      <select #sym (change)="store.symptom.set(sym.value)">
+        @for (s of a.symptoms; track s) {
+          <option [value]="s" [selected]="s === store.symptom()">{{ s }}</option>
+        }
+      </select>
+    </label>
+
+    <fieldset class="field">
+      <legend>Період</legend>
+      <div class="chips" role="radiogroup">
+        @for (p of presets; track p.id) {
+          <button
+            type="button"
+            class="chip"
+            role="radio"
+            [attr.aria-checked]="store.preset() === p.id"
+            [class.active]="store.preset() === p.id"
+            (click)="setPreset(p.id)"
+          >
+            {{ p.label }}
+          </button>
+        }
+      </div>
+      @if (store.preset() === 'custom') {
+        <div class="range">
+          <input
+            #from
+            type="date"
+            aria-label="Від"
+            [min]="a.summary.start"
+            [max]="a.summary.end"
+            [value]="store.customFrom()"
+            (change)="store.customFrom.set(from.value)"
+          />
+          <span>—</span>
+          <input
+            #to
+            type="date"
+            aria-label="До"
+            [min]="a.summary.start"
+            [max]="a.summary.end"
+            [value]="store.customTo()"
+            (change)="store.customTo.set(to.value)"
+          />
+        </div>
+      }
+    </fieldset>
+
+    <div class="field toggles">
+      <label><input #sk type="checkbox" [checked]="store.showSkipped()" (change)="store.showSkipped.set(sk.checked)" /> Пропущені ліки</label>
+      <label><input #av type="checkbox" [checked]="store.showAverage()" (change)="store.showAverage.set(av.checked)" /> Середнє за день</label>
+    </div>
+  </div>
+
+  @if (store.period(); as p) {
+    <p class="period">
+      {{ formatDate(p.from) }} — {{ formatDate(p.to) }}
+      <span class="muted">· дані у файлі: {{ formatDate(a.summary.start) }} — {{ formatDate(a.summary.end) }}</span>
+    </p>
+  }
+}

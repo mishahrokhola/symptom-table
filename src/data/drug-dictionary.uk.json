@@ -1,0 +1,1222 @@
+{
+  "version": 1,
+  "language": "uk",
+  "purpose": "Словник препаратів, пов'язаних з головним болем, для пошуку згадок у нотатках MyTherapy і для бейджів класів у назвах ліків. Довідкова класифікація для позначок на графіку, а не медична порада.",
+  "matching": {
+    "normalize": "lowercase; апострофи ’'ʼ` → '; і ї → и; є → е; ґ → г; дефіс → пробіл; схлопнути пробіли. Застосовувати однаково до тексту нотатки і до стемів.",
+    "rule": "Стем збігається, якщо стоїть на початку слова (перед ним не літера/цифра). Далі може йти будь-яке закінчення. Стеми коротші за 5 символів (напр. «імет», «найз», «q10») — лише ціле слово або слово + до 2 літер закінчення.",
+    "fuzzy": "Для однослівних стемів довжиною ≥ 7 допускається одна помилка (відстань Левенштейна ≤ 1) між стемом і початком слова довжиною len(stem)±1, але лише якщо перша літера збігається. Так «ібупровен» знаходиться як ібупрофен, а «мігрень» не плутається з «Амігрен».",
+    "result": "Кожен збіг = подія 'mention' (згадка) з датою/часом нотатки, id препарату, класом і цитатою ±30 символів. Це згадка, а не підтверджений прийом: заперечення («не пила») не аналізуються.",
+    "precedence": "Конкретні препарати мають пріоритет над generic_terms у тому самому фрагменті тексту."
+  },
+  "relevance_values": {
+    "prophylaxis": "часто згадується в настановах з профілактики мігрені",
+    "acute": "купірування нападу / знеболення",
+    "related": "супутній препарат (антидепресант без профілактичного показання, нейропатичний біль, добавки тощо)"
+  },
+  "classes": {
+    "tca": {
+      "label": "Антидепресант (трициклічний)",
+      "marker": "АД"
+    },
+    "snri": {
+      "label": "Антидепресант (СІЗЗСН)",
+      "marker": "АД"
+    },
+    "ssri": {
+      "label": "Антидепресант (СІЗЗС)",
+      "marker": "АД"
+    },
+    "other_ad": {
+      "label": "Антидепресант (інший)",
+      "marker": "АД"
+    },
+    "beta_blocker": {
+      "label": "Бета-блокатор",
+      "marker": "ББ"
+    },
+    "anticonvulsant": {
+      "label": "Протисудомний / нейропатичний біль",
+      "marker": "ПС"
+    },
+    "cgrp_mab": {
+      "label": "Анти-CGRP моноклональне антитіло",
+      "marker": "CGRP"
+    },
+    "gepant": {
+      "label": "Гепант (антагоніст рецептора CGRP)",
+      "marker": "CGRP"
+    },
+    "triptan": {
+      "label": "Триптан",
+      "marker": "Т"
+    },
+    "nsaid": {
+      "label": "НПЗП",
+      "marker": "Зн"
+    },
+    "analgesic": {
+      "label": "Анальгетик",
+      "marker": "Зн"
+    },
+    "combo_analgesic": {
+      "label": "Комбінований знеболювальний",
+      "marker": "Зн"
+    },
+    "antiemetic": {
+      "label": "Протиблювотний",
+      "marker": "Пб"
+    },
+    "muscle_relaxant": {
+      "label": "Міорелаксант",
+      "marker": "Мр"
+    },
+    "ccb": {
+      "label": "Блокатор кальцієвих каналів",
+      "marker": "БКК"
+    },
+    "arb": {
+      "label": "Блокатор рецепторів ангіотензину (сартан)",
+      "marker": "С"
+    },
+    "botulinum": {
+      "label": "Ботулінічний токсин",
+      "marker": "БТ"
+    },
+    "supplement": {
+      "label": "Добавка / вітамін",
+      "marker": "Д"
+    },
+    "procedure": {
+      "label": "Процедура",
+      "marker": "Пр"
+    }
+  },
+  "drugs": [
+    {
+      "id": "amitriptyline",
+      "inn_uk": "амітриптилін",
+      "inn_en": "amitriptyline",
+      "class": "tca",
+      "relevance": "prophylaxis",
+      "names": [
+        "Амітриптилін",
+        "Саротен"
+      ],
+      "stems": [
+        "амитриптилин",
+        "саротен"
+      ]
+    },
+    {
+      "id": "nortriptyline",
+      "inn_uk": "нортриптилін",
+      "inn_en": "nortriptyline",
+      "class": "tca",
+      "relevance": "prophylaxis",
+      "names": [
+        "Нортриптилін"
+      ],
+      "stems": [
+        "нортриптилин"
+      ]
+    },
+    {
+      "id": "venlafaxine",
+      "inn_uk": "венлафаксин",
+      "inn_en": "venlafaxine",
+      "class": "snri",
+      "relevance": "prophylaxis",
+      "names": [
+        "Венлафаксин",
+        "Велаксин",
+        "Венлаксор",
+        "Лафаксин",
+        "Медофаксин",
+        "Депрексор"
+      ],
+      "stems": [
+        "венлафаксин",
+        "медофаксин",
+        "венлаксор",
+        "депрексор",
+        "велаксин",
+        "лафаксин"
+      ]
+    },
+    {
+      "id": "duloxetine",
+      "inn_uk": "дулоксетин",
+      "inn_en": "duloxetine",
+      "class": "snri",
+      "relevance": "related",
+      "names": [
+        "Дулоксетин",
+        "Дулоксин",
+        "Дюлок",
+        "Симода",
+        "Дулоксента",
+        "Сімбалта"
+      ],
+      "stems": [
+        "дулоксетин",
+        "дулоксент",
+        "дулоксин",
+        "симбалт",
+        "дюлок",
+        "симод"
+      ]
+    },
+    {
+      "id": "escitalopram",
+      "inn_uk": "есциталопрам",
+      "inn_en": "escitalopram",
+      "class": "ssri",
+      "relevance": "related",
+      "names": [
+        "Есциталопрам",
+        "Есцитам",
+        "Есцитодар",
+        "Ессобел",
+        "Циклокс",
+        "Еліцея",
+        "Ципралекс",
+        "Медопрам",
+        "Топекс",
+        "Гіацинтія",
+        "Езопрам",
+        "Естазіл",
+        "Асіталокс",
+        "Феліз"
+      ],
+      "stems": [
+        "есциталопрам",
+        "аситалокс",
+        "есцитодар",
+        "ципралекс",
+        "гиацинти",
+        "медопрам",
+        "езопрам",
+        "ессобел",
+        "естазил",
+        "есцитам",
+        "циклокс",
+        "топекс",
+        "елице",
+        "фелиз"
+      ]
+    },
+    {
+      "id": "sertraline",
+      "inn_uk": "сертралін",
+      "inn_en": "sertraline",
+      "class": "ssri",
+      "relevance": "related",
+      "names": [
+        "Сертралін",
+        "Золофт",
+        "Асентра",
+        "Стимулотон",
+        "Серліфт",
+        "Сертралофт",
+        "Залокс",
+        "Емотон",
+        "Сертакок"
+      ],
+      "stems": [
+        "сертралофт",
+        "стимулотон",
+        "сертралин",
+        "сертакок",
+        "серлифт",
+        "асентр",
+        "емотон",
+        "залокс",
+        "золофт"
+      ]
+    },
+    {
+      "id": "fluoxetine",
+      "inn_uk": "флуоксетин",
+      "inn_en": "fluoxetine",
+      "class": "ssri",
+      "relevance": "related",
+      "names": [
+        "Флуоксетин",
+        "Прозак"
+      ],
+      "stems": [
+        "флуоксетин",
+        "прозак"
+      ]
+    },
+    {
+      "id": "paroxetine",
+      "inn_uk": "пароксетин",
+      "inn_en": "paroxetine",
+      "class": "ssri",
+      "relevance": "related",
+      "names": [
+        "Пароксетин",
+        "Паксил",
+        "Рексетин"
+      ],
+      "stems": [
+        "пароксетин",
+        "рексетин",
+        "паксил"
+      ]
+    },
+    {
+      "id": "citalopram",
+      "inn_uk": "циталопрам",
+      "inn_en": "citalopram",
+      "class": "ssri",
+      "relevance": "related",
+      "names": [
+        "Циталопрам",
+        "Ципраміл"
+      ],
+      "stems": [
+        "циталопрам",
+        "ципрамил"
+      ]
+    },
+    {
+      "id": "mirtazapine",
+      "inn_uk": "міртазапін",
+      "inn_en": "mirtazapine",
+      "class": "other_ad",
+      "relevance": "related",
+      "names": [
+        "Міртазапін",
+        "Ремерон"
+      ],
+      "stems": [
+        "миртазапин",
+        "ремерон"
+      ]
+    },
+    {
+      "id": "trazodone",
+      "inn_uk": "тразодон",
+      "inn_en": "trazodone",
+      "class": "other_ad",
+      "relevance": "related",
+      "names": [
+        "Тразодон",
+        "Тритіко"
+      ],
+      "stems": [
+        "тразодон",
+        "тритик"
+      ]
+    },
+    {
+      "id": "agomelatine",
+      "inn_uk": "агомелатин",
+      "inn_en": "agomelatine",
+      "class": "other_ad",
+      "relevance": "related",
+      "names": [
+        "Агомелатин",
+        "Вальдоксан"
+      ],
+      "stems": [
+        "агомелатин",
+        "вальдоксан"
+      ]
+    },
+    {
+      "id": "vortioxetine",
+      "inn_uk": "вортіоксетин",
+      "inn_en": "vortioxetine",
+      "class": "other_ad",
+      "relevance": "related",
+      "names": [
+        "Вортіоксетин",
+        "Брінтелікс"
+      ],
+      "stems": [
+        "вортиоксетин",
+        "бринтеликс"
+      ]
+    },
+    {
+      "id": "bupropion",
+      "inn_uk": "бупропіон",
+      "inn_en": "bupropion",
+      "class": "other_ad",
+      "relevance": "related",
+      "names": [
+        "Бупропіон",
+        "Велбутрин"
+      ],
+      "stems": [
+        "бупропион",
+        "велбутрин"
+      ]
+    },
+    {
+      "id": "propranolol",
+      "inn_uk": "пропранолол",
+      "inn_en": "propranolol",
+      "class": "beta_blocker",
+      "relevance": "prophylaxis",
+      "names": [
+        "Пропранолол",
+        "Анаприлін",
+        "Обзидан"
+      ],
+      "stems": [
+        "пропранолол",
+        "анаприлин",
+        "обзидан"
+      ]
+    },
+    {
+      "id": "metoprolol",
+      "inn_uk": "метопролол",
+      "inn_en": "metoprolol",
+      "class": "beta_blocker",
+      "relevance": "prophylaxis",
+      "names": [
+        "Метопролол",
+        "Беталок",
+        "Егілок"
+      ],
+      "stems": [
+        "метопролол",
+        "беталок",
+        "егилок"
+      ]
+    },
+    {
+      "id": "bisoprolol",
+      "inn_uk": "бісопролол",
+      "inn_en": "bisoprolol",
+      "class": "beta_blocker",
+      "relevance": "related",
+      "names": [
+        "Бісопролол",
+        "Конкор"
+      ],
+      "stems": [
+        "бисопролол",
+        "конкор"
+      ]
+    },
+    {
+      "id": "topiramate",
+      "inn_uk": "топірамат",
+      "inn_en": "topiramate",
+      "class": "anticonvulsant",
+      "relevance": "prophylaxis",
+      "names": [
+        "Топірамат",
+        "Топамакс",
+        "Топіромакс",
+        "Топілепсин",
+        "Топірамін",
+        "Епімат"
+      ],
+      "stems": [
+        "топилепсин",
+        "топиромакс",
+        "топирамат",
+        "топирамин",
+        "топамакс",
+        "епимат"
+      ]
+    },
+    {
+      "id": "valproate",
+      "inn_uk": "вальпроєва кислота",
+      "inn_en": "valproate",
+      "class": "anticonvulsant",
+      "relevance": "prophylaxis",
+      "names": [
+        "Депакін",
+        "Конвулекс",
+        "Енкорат"
+      ],
+      "stems": [
+        "конвулекс",
+        "вальпро",
+        "депакин",
+        "енкорат"
+      ]
+    },
+    {
+      "id": "gabapentin",
+      "inn_uk": "габапентин",
+      "inn_en": "gabapentin",
+      "class": "anticonvulsant",
+      "relevance": "related",
+      "names": [
+        "Габапентин",
+        "Габантин",
+        "Нейралгін",
+        "Ньюропентин",
+        "Тебантин",
+        "Габалепт",
+        "Епігаба",
+        "Медітан",
+        "Габагама",
+        "Габата"
+      ],
+      "stems": [
+        "ньюропентин",
+        "габапентин",
+        "нейралгин",
+        "габалепт",
+        "габантин",
+        "тебантин",
+        "габагам",
+        "медитан",
+        "епигаб",
+        "габат"
+      ]
+    },
+    {
+      "id": "pregabalin",
+      "inn_uk": "прегабалін",
+      "inn_en": "pregabalin",
+      "class": "anticonvulsant",
+      "relevance": "related",
+      "names": [
+        "Прегабалін",
+        "Лірика",
+        "Альгерика"
+      ],
+      "stems": [
+        "прегабалин",
+        "альгерик",
+        "лирик"
+      ]
+    },
+    {
+      "id": "fremanezumab",
+      "inn_uk": "фреманезумаб",
+      "inn_en": "fremanezumab",
+      "class": "cgrp_mab",
+      "relevance": "prophylaxis",
+      "names": [
+        "Фреманезумаб",
+        "Аджові",
+        "Ajovy"
+      ],
+      "stems": [
+        "фреманезумаб",
+        "ajovy",
+        "аджов"
+      ]
+    },
+    {
+      "id": "erenumab",
+      "inn_uk": "еренумаб",
+      "inn_en": "erenumab",
+      "class": "cgrp_mab",
+      "relevance": "prophylaxis",
+      "names": [
+        "Еренумаб",
+        "Аймовіг",
+        "Aimovig"
+      ],
+      "stems": [
+        "еренумаб",
+        "aimovig",
+        "аймовиг"
+      ]
+    },
+    {
+      "id": "galcanezumab",
+      "inn_uk": "галканезумаб",
+      "inn_en": "galcanezumab",
+      "class": "cgrp_mab",
+      "relevance": "prophylaxis",
+      "names": [
+        "Галканезумаб",
+        "Емгаліті",
+        "Emgality"
+      ],
+      "stems": [
+        "галканезумаб",
+        "emgality",
+        "емгалит"
+      ]
+    },
+    {
+      "id": "eptinezumab",
+      "inn_uk": "ептинезумаб",
+      "inn_en": "eptinezumab",
+      "class": "cgrp_mab",
+      "relevance": "prophylaxis",
+      "names": [
+        "Ептинезумаб",
+        "Vyepti"
+      ],
+      "stems": [
+        "ептинезумаб",
+        "vyepti"
+      ]
+    },
+    {
+      "id": "rimegepant",
+      "inn_uk": "римегепант",
+      "inn_en": "rimegepant",
+      "class": "gepant",
+      "relevance": "acute",
+      "names": [
+        "Римегепант",
+        "Вайдура",
+        "Vydura",
+        "Nurtec"
+      ],
+      "stems": [
+        "римегепант",
+        "nurtec",
+        "vydura",
+        "вайдур"
+      ],
+      "note": "застосовують і для нападу, і для профілактики"
+    },
+    {
+      "id": "atogepant",
+      "inn_uk": "атогепант",
+      "inn_en": "atogepant",
+      "class": "gepant",
+      "relevance": "prophylaxis",
+      "names": [
+        "Атогепант",
+        "Aquipta",
+        "Qulipta"
+      ],
+      "stems": [
+        "атогепант",
+        "aquipta",
+        "qulipta"
+      ]
+    },
+    {
+      "id": "ubrogepant",
+      "inn_uk": "уброгепант",
+      "inn_en": "ubrogepant",
+      "class": "gepant",
+      "relevance": "acute",
+      "names": [
+        "Уброгепант",
+        "Ubrelvy"
+      ],
+      "stems": [
+        "уброгепант",
+        "ubrelvy"
+      ]
+    },
+    {
+      "id": "sumatriptan",
+      "inn_uk": "суматриптан",
+      "inn_en": "sumatriptan",
+      "class": "triptan",
+      "relevance": "acute",
+      "names": [
+        "Суматриптан",
+        "Імігран"
+      ],
+      "stems": [
+        "суматриптан",
+        "имигран"
+      ]
+    },
+    {
+      "id": "zolmitriptan",
+      "inn_uk": "золмітриптан",
+      "inn_en": "zolmitriptan",
+      "class": "triptan",
+      "relevance": "acute",
+      "names": [
+        "Золмітриптан",
+        "Золмігрен",
+        "Зомінг"
+      ],
+      "stems": [
+        "золмитриптан",
+        "золмигрен",
+        "зоминг"
+      ]
+    },
+    {
+      "id": "eletriptan",
+      "inn_uk": "елетриптан",
+      "inn_en": "eletriptan",
+      "class": "triptan",
+      "relevance": "acute",
+      "names": [
+        "Елетриптан",
+        "Релпакс"
+      ],
+      "stems": [
+        "елетриптан",
+        "релпакс"
+      ]
+    },
+    {
+      "id": "rizatriptan",
+      "inn_uk": "ризатриптан",
+      "inn_en": "rizatriptan",
+      "class": "triptan",
+      "relevance": "acute",
+      "names": [
+        "Ризатриптан",
+        "Різатриптан",
+        "Максалт"
+      ],
+      "stems": [
+        "ризатриптан",
+        "максалт"
+      ]
+    },
+    {
+      "id": "naratriptan",
+      "inn_uk": "наратриптан",
+      "inn_en": "naratriptan",
+      "class": "triptan",
+      "relevance": "acute",
+      "names": [
+        "Наратриптан",
+        "Нарамиг"
+      ],
+      "stems": [
+        "наратриптан",
+        "нарамиг"
+      ]
+    },
+    {
+      "id": "frovatriptan",
+      "inn_uk": "фроватриптан",
+      "inn_en": "frovatriptan",
+      "class": "triptan",
+      "relevance": "acute",
+      "names": [
+        "Фроватриптан"
+      ],
+      "stems": [
+        "фроватриптан"
+      ]
+    },
+    {
+      "id": "triptan_brands",
+      "inn_uk": null,
+      "inn_en": null,
+      "class": "triptan",
+      "relevance": "acute",
+      "names": [
+        "Стопмігрен",
+        "Антимігрен",
+        "Амігрен",
+        "Мігретан",
+        "Мігренет",
+        "Ельптан",
+        "Елєт",
+        "Різоптан"
+      ],
+      "stems": [
+        "антимигрен",
+        "стопмигрен",
+        "мигренет",
+        "мигретан",
+        "ризоптан",
+        "амигрен",
+        "ельптан",
+        "елет"
+      ],
+      "note": "торгові назви з розділу ATC N02C (засоби від мігрені); діючу речовину кожної не звірено"
+    },
+    {
+      "id": "ibuprofen",
+      "inn_uk": "ібупрофен",
+      "inn_en": "ibuprofen",
+      "class": "nsaid",
+      "relevance": "acute",
+      "names": [
+        "Ібупрофен",
+        "Нурофен",
+        "Ібупром",
+        "Імет",
+        "Фаспік",
+        "Бруфен"
+      ],
+      "stems": [
+        "ибупрофен",
+        "ибупром",
+        "нурофен",
+        "бруфен",
+        "фаспик",
+        "имет"
+      ]
+    },
+    {
+      "id": "naproxen",
+      "inn_uk": "напроксен",
+      "inn_en": "naproxen",
+      "class": "nsaid",
+      "relevance": "acute",
+      "names": [
+        "Напроксен",
+        "Налгезін",
+        "Анапран"
+      ],
+      "stems": [
+        "напроксен",
+        "налгезин",
+        "анапран"
+      ]
+    },
+    {
+      "id": "diclofenac",
+      "inn_uk": "диклофенак",
+      "inn_en": "diclofenac",
+      "class": "nsaid",
+      "relevance": "acute",
+      "names": [
+        "Диклофенак",
+        "Вольтарен",
+        "Диклоберл",
+        "Олфен"
+      ],
+      "stems": [
+        "диклофенак",
+        "вольтарен",
+        "диклоберл",
+        "олфен"
+      ]
+    },
+    {
+      "id": "ketorolac",
+      "inn_uk": "кеторолак",
+      "inn_en": "ketorolac",
+      "class": "nsaid",
+      "relevance": "acute",
+      "names": [
+        "Кеторолак",
+        "Кетанов",
+        "Кеторол"
+      ],
+      "stems": [
+        "кеторолак",
+        "кетанов",
+        "кеторол"
+      ]
+    },
+    {
+      "id": "dexketoprofen",
+      "inn_uk": "декскетопрофен",
+      "inn_en": "dexketoprofen",
+      "class": "nsaid",
+      "relevance": "acute",
+      "names": [
+        "Декскетопрофен",
+        "Дексалгін"
+      ],
+      "stems": [
+        "декскетопрофен",
+        "дексалгин"
+      ]
+    },
+    {
+      "id": "ketoprofen",
+      "inn_uk": "кетопрофен",
+      "inn_en": "ketoprofen",
+      "class": "nsaid",
+      "relevance": "acute",
+      "names": [
+        "Кетопрофен",
+        "Кетонал",
+        "Фламакс"
+      ],
+      "stems": [
+        "кетопрофен",
+        "кетонал",
+        "фламакс"
+      ]
+    },
+    {
+      "id": "nimesulide",
+      "inn_uk": "німесулід",
+      "inn_en": "nimesulide",
+      "class": "nsaid",
+      "relevance": "acute",
+      "names": [
+        "Німесулід",
+        "Німесил",
+        "Німід",
+        "Найз"
+      ],
+      "stems": [
+        "нимесулид",
+        "нимесил",
+        "нимид",
+        "найз"
+      ]
+    },
+    {
+      "id": "acetylsalicylic_acid",
+      "inn_uk": "ацетилсаліцилова кислота",
+      "inn_en": "acetylsalicylic acid",
+      "class": "nsaid",
+      "relevance": "acute",
+      "names": [
+        "Аспірин"
+      ],
+      "stems": [
+        "ацетилсалицил",
+        "аспирин"
+      ]
+    },
+    {
+      "id": "paracetamol",
+      "inn_uk": "парацетамол",
+      "inn_en": "paracetamol",
+      "class": "analgesic",
+      "relevance": "acute",
+      "names": [
+        "Парацетамол",
+        "Панадол",
+        "Ефералган"
+      ],
+      "stems": [
+        "парацетамол",
+        "ефералган",
+        "панадол"
+      ]
+    },
+    {
+      "id": "metamizole",
+      "inn_uk": "метамізол",
+      "inn_en": "metamizole",
+      "class": "analgesic",
+      "relevance": "acute",
+      "names": [
+        "Метамізол",
+        "Анальгін",
+        "Баралгін"
+      ],
+      "stems": [
+        "метамизол",
+        "анальгин",
+        "баралгин"
+      ]
+    },
+    {
+      "id": "combo_analgesics",
+      "inn_uk": null,
+      "inn_en": null,
+      "class": "combo_analgesic",
+      "relevance": "acute",
+      "names": [
+        "Цитрамон",
+        "Каффетин",
+        "Солпадеїн",
+        "Спазмалгон"
+      ],
+      "stems": [
+        "спазмалгон",
+        "солпадеин",
+        "каффетин",
+        "цитрамон"
+      ],
+      "note": "комбіновані знеболювальні"
+    },
+    {
+      "id": "difmetre",
+      "inn_uk": "індометацин + прохлорперазин + кофеїн",
+      "inn_en": "indometacin/prochlorperazine/caffeine",
+      "class": "combo_analgesic",
+      "relevance": "acute",
+      "names": [
+        "Дифметре"
+      ],
+      "stems": [
+        "дифметр"
+      ],
+      "note": "ATC N02CX, засіб від мігрені"
+    },
+    {
+      "id": "nomigren",
+      "inn_uk": "пропіфеназон + ерготамін + кофеїн та ін.",
+      "inn_en": "ergotamine combination",
+      "class": "combo_analgesic",
+      "relevance": "acute",
+      "names": [
+        "Номігрен"
+      ],
+      "stems": [
+        "номигрен"
+      ],
+      "note": "ATC N02C, містить ерготамін"
+    },
+    {
+      "id": "indometacin",
+      "inn_uk": "індометацин",
+      "inn_en": "indometacin",
+      "class": "nsaid",
+      "relevance": "acute",
+      "names": [
+        "Індометацин"
+      ],
+      "stems": [
+        "индометацин"
+      ]
+    },
+    {
+      "id": "prochlorperazine",
+      "inn_uk": "прохлорперазин",
+      "inn_en": "prochlorperazine",
+      "class": "antiemetic",
+      "relevance": "acute",
+      "names": [
+        "Прохлорперазин",
+        "Вертинекс"
+      ],
+      "stems": [
+        "прохлорперазин",
+        "вертинекс"
+      ]
+    },
+    {
+      "id": "metoclopramide",
+      "inn_uk": "метоклопрамід",
+      "inn_en": "metoclopramide",
+      "class": "antiemetic",
+      "relevance": "acute",
+      "names": [
+        "Метоклопрамід",
+        "Церукал"
+      ],
+      "stems": [
+        "метоклопрамид",
+        "церукал"
+      ]
+    },
+    {
+      "id": "domperidone",
+      "inn_uk": "домперидон",
+      "inn_en": "domperidone",
+      "class": "antiemetic",
+      "relevance": "acute",
+      "names": [
+        "Домперидон",
+        "Мотиліум",
+        "Моторикс"
+      ],
+      "stems": [
+        "домперидон",
+        "мотилиум",
+        "моторикс"
+      ]
+    },
+    {
+      "id": "tolperisone",
+      "inn_uk": "толперизон",
+      "inn_en": "tolperisone",
+      "class": "muscle_relaxant",
+      "relevance": "related",
+      "names": [
+        "Толперизон",
+        "Мідокалм"
+      ],
+      "stems": [
+        "толперизон",
+        "мидокалм"
+      ]
+    },
+    {
+      "id": "tizanidine",
+      "inn_uk": "тизанідин",
+      "inn_en": "tizanidine",
+      "class": "muscle_relaxant",
+      "relevance": "related",
+      "names": [
+        "Тизанідин",
+        "Сірдалуд",
+        "Тизалуд"
+      ],
+      "stems": [
+        "тизанидин",
+        "сирдалуд",
+        "тизалуд"
+      ]
+    },
+    {
+      "id": "baclofen",
+      "inn_uk": "баклофен",
+      "inn_en": "baclofen",
+      "class": "muscle_relaxant",
+      "relevance": "related",
+      "names": [
+        "Баклофен"
+      ],
+      "stems": [
+        "баклофен"
+      ]
+    },
+    {
+      "id": "flunarizine",
+      "inn_uk": "флунаризин",
+      "inn_en": "flunarizine",
+      "class": "ccb",
+      "relevance": "prophylaxis",
+      "names": [
+        "Флунаризин",
+        "Сибеліум"
+      ],
+      "stems": [
+        "флунаризин",
+        "сибелиум"
+      ]
+    },
+    {
+      "id": "candesartan",
+      "inn_uk": "кандесартан",
+      "inn_en": "candesartan",
+      "class": "arb",
+      "relevance": "prophylaxis",
+      "names": [
+        "Кандесартан",
+        "Атаканд"
+      ],
+      "stems": [
+        "кандесартан",
+        "атаканд"
+      ]
+    },
+    {
+      "id": "onabotulinumtoxinA",
+      "inn_uk": "ботулінічний токсин типу А",
+      "inn_en": "onabotulinumtoxinA",
+      "class": "botulinum",
+      "relevance": "prophylaxis",
+      "names": [
+        "Ботокс",
+        "Botox",
+        "Диспорт",
+        "Ксеомін"
+      ],
+      "stems": [
+        "ботулини",
+        "диспорт",
+        "ксеомин",
+        "ботокс",
+        "ботуло",
+        "botox"
+      ]
+    },
+    {
+      "id": "magnesium",
+      "inn_uk": "магній",
+      "inn_en": "magnesium",
+      "class": "supplement",
+      "relevance": "related",
+      "names": [
+        "Магнікум"
+      ],
+      "stems": [
+        "магникум",
+        "магнием",
+        "магний",
+        "магнию",
+        "магне"
+      ],
+      "note": "не використовувати стем «магні»: він ловить «магнітна буря»"
+    },
+    {
+      "id": "riboflavin",
+      "inn_uk": "рибофлавін",
+      "inn_en": "riboflavin",
+      "class": "supplement",
+      "relevance": "related",
+      "names": [
+        "Рибофлавін"
+      ],
+      "stems": [
+        "витамин b2",
+        "витамин в2",
+        "рибофлавин"
+      ]
+    },
+    {
+      "id": "coenzyme_Q10",
+      "inn_uk": "коензим Q10",
+      "inn_en": "coenzyme Q10",
+      "class": "supplement",
+      "relevance": "related",
+      "names": [],
+      "stems": [
+        "кофермент",
+        "коензим",
+        "q10"
+      ]
+    },
+    {
+      "id": "melatonin",
+      "inn_uk": "мелатонін",
+      "inn_en": "melatonin",
+      "class": "supplement",
+      "relevance": "related",
+      "names": [
+        "Мелатонін",
+        "Мелаксен"
+      ],
+      "stems": [
+        "мелатонин",
+        "мелаксен"
+      ]
+    },
+    {
+      "id": "nerve_block",
+      "inn_uk": null,
+      "inn_en": null,
+      "class": "procedure",
+      "relevance": "related",
+      "names": [],
+      "stems": [
+        "блокад"
+      ],
+      "note": "блокада нерва (напр. потиличного)"
+    },
+    {
+      "id": "iv_drip",
+      "inn_uk": null,
+      "inn_en": null,
+      "class": "procedure",
+      "relevance": "related",
+      "names": [],
+      "stems": [
+        "крапельниц"
+      ],
+      "note": "крапельниця"
+    }
+  ],
+  "generic_terms": [
+    {
+      "stem": "знеболюв",
+      "class": "analgesic",
+      "label": "знеболювальне без назви"
+    },
+    {
+      "stem": "знеболююч",
+      "class": "analgesic",
+      "label": "знеболювальне без назви"
+    },
+    {
+      "stem": "антидепресант",
+      "class": "other_ad",
+      "label": "антидепресант без назви"
+    },
+    {
+      "stem": "триптан",
+      "class": "triptan",
+      "label": "триптан без назви"
+    }
+  ]
+}

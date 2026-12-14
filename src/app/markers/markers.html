@@ -1,0 +1,65 @@
+<details class="panel">
+  <summary>
+    Позначки
+    <span class="preview">
+      @for (k of settings.keywords(); track k.id) {
+        <span class="chip" [style.--c]="k.color">{{ k.label }}</span>
+      }
+      <span class="chip" [style.--c]="adColor">АД</span>
+      <span class="chip" [style.--c]="acuteColor">Зн</span>
+    </span>
+  </summary>
+
+  <p class="hint">
+    Дні, коли слово трапляється в нотатках, підсвічуються кольором (будь-яке закінчення: «мігрень», «мігрені»,
+    «мігренню»).
+  </p>
+
+  <ul class="list">
+    @for (k of settings.keywords(); track k.id) {
+      <li>
+        <span class="swatch" [style.background]="k.color"></span>
+        <span class="label">{{ k.label }}</span>
+        <select #c [attr.aria-label]="'Колір для ' + k.label" (change)="settings.setColor(k.id, c.value)">
+          @for (p of palette; track p.color) {
+            <option [value]="p.color" [selected]="p.color === k.color">{{ p.name }}</option>
+          }
+        </select>
+        <button type="button" class="remove" [attr.aria-label]="'Прибрати ' + k.label" (click)="settings.removeKeyword(k.id)">
+          ×
+        </button>
+      </li>
+    }
+  </ul>
+
+  <form class="add" (submit)="$event.preventDefault(); add(word)">
+    <input #word type="text" placeholder="Слово з нотаток" aria-label="Нове слово" autocomplete="off" />
+    <span class="swatch" [style.background]="newColor()"></span>
+    <select #nc aria-label="Колір" (change)="newColor.set(nc.value)">
+      @for (p of palette; track p.color) {
+        <option [value]="p.color" [selected]="p.color === newColor()">{{ p.name }}</option>
+      }
+    </select>
+    <button type="submit" class="button">Додати</button>
+  </form>
+
+  <p class="hint">
+    <span class="chip" [style.--c]="adColor">АД</span> — антидепресанти (за вбудованим довідником): у таблиці виділені
+    окремо; дні першого прийому, відновлення та збільшення дози позначені.
+  </p>
+
+  <p class="hint">
+    <span class="chip" [style.--c]="acuteColor">Зн</span> <span class="chip" [style.--c]="acuteColor">Т</span> — засоби
+    від нападу (знеболювальні, триптани) за тим самим довідником: у таблиці виділені окремо, біля дати — скільки
+    прийнято за день.
+  </p>
+
+  <div class="storage">
+    <label>
+      <input #rem type="checkbox" [checked]="settings.remember()" (change)="settings.remember.set(rem.checked)" />
+      Запам'ятати налаштування на цьому пристрої
+    </label>
+    <button type="button" class="button" (click)="settings.reset()">Скинути</button>
+  </div>
+  <p class="hint small">Зберігаються лише слова й кольори, не дані з файлу.</p>
+</details>

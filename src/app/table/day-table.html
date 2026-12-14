@@ -1,0 +1,93 @@
+@if (store.view(); as v) {
+  <p class="meta">
+    {{ v.symptom ?? 'Симптом не вибрано' }}: днів із замірами — {{ measuredDays() }} з {{ rows().length }}, замірів —
+    {{ v.measurements.length }}{{ acuteText() }}
+  </p>
+
+  <div class="scroll" tabindex="0" role="region" aria-label="Таблиця по днях">
+    <table>
+      <thead>
+        <tr>
+          <th class="date">Дата</th>
+          @for (s of slots; track s.id) {
+            <th class="num" [style.border-bottom-color]="s.color">
+              <span class="dot" [style.background]="s.color"></span>{{ s.label }}
+            </th>
+          }
+          @if (store.showAverage()) {
+            <th class="num">Середнє</th>
+          }
+          <th>Ліки (прийнято)</th>
+          @if (store.showSkipped()) {
+            <th>Пропущено</th>
+          }
+          <th>Події</th>
+          <th>Нотатки</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of rows(); track r.date) {
+          <tr [class.weekend]="r.weekend" [class.empty]="r.empty" [class.marked]="r.tint" [style.--tint]="r.tint">
+            <th class="date" scope="row">
+              <span class="wd">{{ r.weekdayLabel }}</span> {{ r.dateLabel }}
+              @for (c of r.chips; track $index) {
+                <span class="chip" [style.--c]="c.color" [title]="c.title">{{ c.text }}</span>
+              }
+            </th>
+            @for (c of r.slots; track $index) {
+              <td class="num" [style.background]="c.bg">{{ c.text }}</td>
+            }
+            @if (store.showAverage()) {
+              <td class="num" [style.background]="r.average.bg">{{ r.average.text }}</td>
+            }
+            <td class="list inline">
+              @for (t of r.taken; track $index) {
+                <span
+                  [class.as-needed]="t.asNeeded"
+                  [class.badge]="t.badge"
+                  [style.--c]="t.badge?.color"
+                  [attr.title]="t.title"
+                  >@if (t.badge; as b) {<b class="badge-tag">{{ b.tag }}</b>}{{ t.text }}</span
+                >@if (!$last) {<span class="sep">, </span>}
+              } @empty {
+                —
+              }
+            </td>
+            @if (store.showSkipped()) {
+              <td class="list inline skipped">
+                @for (s of r.skipped; track $index) {
+                  <span>{{ s }}</span>@if (!$last) {<span class="sep">, </span>}
+                } @empty {
+                  —
+                }
+              </td>
+            }
+            <td class="list events">
+              @for (e of r.events; track $index) {
+                <div [style.color]="e.color" [class]="'ev-' + e.kind">{{ e.text }}</div>
+              } @empty {
+                —
+              }
+            </td>
+            <td class="list notes">
+              @for (n of r.notes; track $index) {
+                <div>
+                  <span class="time">{{ n.time }}</span>{{ ' ' }}
+                  @for (s of n.segments; track $index) {
+                    @if (s.keyword; as k) {
+                      <mark [style.--c]="k.color">{{ s.text }}</mark>
+                    } @else {
+                      {{ s.text }}
+                    }
+                  }
+                </div>
+              } @empty {
+                —
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

@@ -1,0 +1,157 @@
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  DayMarks,
+  DayRow,
+  DrugClassInfo,
+  DrugEventKind,
+  eventLabel,
+  acuteSummary,
+  formatAmount,
+  formatAverage,
+  formatDate,
+  formatNumber,
+  formatSkipped,
+  formatTaken,
+  highlightKeywords,
+  Keyword,
+  SLOT_IDS,
+  SLOT_LABELS,
+  SlotId,
+  TextSegment,
+  WEEKDAY_LABELS,
+} from '../../core';
+import { DRUG_DICTIONARY } from '../dictionary';
+import { SettingsStore } from '../settings.store';
+import { ACUTE_COLOR, AD_COLOR, EVENT_COLORS, heatColor, SLOT_COLORS } from '../ui/colors';
+import { ViewStore } from '../view.store';
+
+interface Cell {
+  readonly text: string;
+  readonly bg: string | null;
+}
+
+interface Chip {
+  readonly text: string;
+  readonly color: string;
+  readonly title: string;
+}
+
+/** Drug class tag in the medication column: "АД" (antidepressant), "Зн" / "Т" (attack medication). */
+interface Badge {
+  readonly tag: string;
+  readonly color: string;
+}
+
+interface Taken {
+  readonly text: string;
+  readonly asNeeded: boolean;
+  readonly badge: Badge | null;
+  readonly title: string | null;
+}
+
+interface DisplayRow {
+  readonly date: string;
+  readonly weekdayLabel: string;
+  readonly dateLabel: string;
+  readonly weekend: boolean;
+  readonly empty: boolean;
+  /** Row highlight: first matching keyword colour, else the antidepressant colour. */
+  readonly tint: string | null;
+  readonly chips: readonly Chip[];
+  readonly slots: readonly Cell[];
+  readonly average: Cell;
+  readonly taken: readonly Taken[];
+  readonly skipped: readonly string[];
+  readonly events: readonly { text: string; kind: DrugEventKind; color: string }[];
+  readonly notes: readonly { time: string; segments: readonly TextSegment[] }[];
+}
+
+function slotCell(values: readonly number[]): Cell {
+  if (!values.length) return { text: '—', bg: null };
+  return { text: values.map(formatNumber).join(' / '), bg: heatColor(Math.max(...values)) };
+}
+
+const AD_TITLES = { start: 'Антидепресант: перший прийом', restart: 'Антидепресант: знову після перерви понад місяць', resume: 'Антидепресант: відновлення', increase: 'Антидепресант: збільшення дози' };
+
+function badgeOf(cls: DrugClassInfo | undefined): Badge | null {
+  if (cls?.antidepressant) return { tag: 'АД', color: AD_COLOR };
+  if (cls?.acute) return { tag: cls.marker, color: ACUTE_COLOR };
+  return null;
+}
+
+function toDisplay(
+  row: DayRow,
+  marks: DayMarks | undefined,
+  classes: ReadonlyMap<string, DrugClassInfo>,
+  keywords: readonly Keyword[],
+): DisplayRow {
+  const hasValues = SLOT_IDS.some((s) => row.slots[s].length);
+  const chips: Chip[] = [
+    ...(marks?.keywords ?? []).map((h) => ({ text: h.keyword.label, color: h.keyword.color, title: `У нотатках: «${h.keyword.label}»` })),
+    ...(marks?.antidepressants ?? []).map((a) => ({ text: `АД ${a.label}`, color: AD_COLOR, title: AD_TITLES[a.change] })),
+    ...(marks?.acute ?? []).map((a) => ({
+      text: `${a.marker} ${formatAmount(a.amount)}`.trim(),
+      color: ACUTE_COLOR,
+      title: `Від нападу: ${a.groups.join(', ')}`,
+    })),
+  ];
+  return {
+    date: row.date,
+    weekdayLabel: WEEKDAY_LABELS[row.weekday]!,
+    dateLabel: formatDate(row.date),
+    weekend: row.weekday >= 5,
+    empty: !hasValues && !row.taken.length && !row.events.length && !row.notes.length,
+    tint: marks?.keywords[0]?.keyword.color ?? (marks?.antidepressants.length ? AD_COLOR : null),
+    chips,
+    slots: SLOT_IDS.map((s) => slotCell(row.slots[s])),
+    average: { text: formatAverage(row), bg: row.average === null ? null : heatColor(row.average) },
+    taken: row.taken.map((t) => {
+      const cls = classes.get(t.group);
+      return {
+        text: formatTaken(t),
+        asNeeded: t.asNeeded,
+        badge: badgeOf(cls),
+        title: cls ? cls.classLabel : null,
+      };
+    }),
+    skipped: row.skipped.map(formatSkipped),
+    events: row.events.map((e) => ({ text: eventLabel(e), kind: e.kind, color: EVENT_COLORS[e.kind] })),
+    notes: row.notes.map((n) => ({
+      time: n.time,
+      segments: keywords.length && marks?.keywords.length ? highlightKeywords(n.text, keywords, DRUG_DICTIONARY) : [{ text: n.text, keyword: null }],
+    })),
+  };
+}
+
+@Component({
+  selector: 'app-day-table',
+  templateUrl: './day-table.html',
+  styleUrl: './day-table.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class DayTable {
+  protected readonly store = inject(ViewStore);
+  private readonly settings = inject(SettingsStore);
+  protected readonly slots: readonly { id: SlotId; label: string; color: string }[] = SLOT_IDS.map((id) => ({
+    id,
+    label: SLOT_LABELS[id],
+    color: SLOT_COLORS[id],
+  }));
+
+  protected readonly rows = computed(() => {
+    const v = this.store.view();
+    if (!v) return [];
+    const keywords = this.settings.keywords();
+    return v.rows.map((r) => toDisplay(r, v.marks.get(r.date), v.classes, keywords));
+  });
+  protected readonly measuredDays = computed(() => new Set(this.store.view()?.measurements.map((m) => m.date)).size);
+  /** " · днів із засобами від нападу — 9 (Зн — 8, Т — 3)", or "" when there were none. */
+  protected readonly acuteText = computed(() => {
+    const v = this.store.view();
+    if (!v) return '';
+    const s = acuteSummary(v.marks);
+    if (!s.days) return '';
+    const parts = s.byMarker.length > 1 ? ` (${s.byMarker.map((m) => `${m.marker} — ${m.days}`).join(', ')})` : '';
+    return `, днів із засобами від нападу — ${s.days}${parts}`;
+  });
+}

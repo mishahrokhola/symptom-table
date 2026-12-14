@@ -7,13 +7,10 @@
 
 <main>
   @if (store.archive(); as a) {
-    <section class="summary">
-      <p><strong>{{ store.fileName() }}</strong></p>
-      <p>
-        Записів: {{ a.summary.rowCount }} · Період: {{ formatDate(a.summary.start) }} — {{ formatDate(a.summary.end) }}
-      </p>
-      <p>Симптоми: {{ a.symptoms.join(', ') }}</p>
-    </section>
+    <p class="file">Файл: {{ store.fileName() }} · записів: {{ a.summary.rowCount }}</p>
+    <app-filters />
+    <app-markers />
+    <app-day-table />
   } @else {
     <app-upload />
   }

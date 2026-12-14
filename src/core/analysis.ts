@@ -1,21 +1,28 @@
-import { addDays } from './datetime';
+import { addDays, addMonths } from './datetime';
+import { DrugClassInfo, DrugDictionary } from './dictionary';
 import { analyzeDrugs, DrugAnalysis, DrugOverrides } from './drugs';
 import { buildDayTable, DayRow } from './dayTable';
+import { buildDayMarks, classifyGroups, DayMarks, Keyword } from './markers';
 import { ArchiveSummary, parseRecords, summarize, TherapyRecord } from './records';
 import { DEFAULT_SLOT_BOUNDS, defaultSymptom, listSymptoms, Measurement, SlotBounds, symptomMeasurements } from './symptoms';
 
 export interface ProcessingSettings {
   readonly gapDays: number;
   readonly ongoingDays: number;
+  readonly resumeDays: number;
   readonly slots: SlotBounds;
   readonly drugOverrides: DrugOverrides;
+  /** Words highlighted in notes; order = colour priority. */
+  readonly keywords: readonly Keyword[];
 }
 
 export const DEFAULT_SETTINGS: ProcessingSettings = {
   gapDays: 7,
   ongoingDays: 3,
+  resumeDays: 30,
   slots: DEFAULT_SLOT_BOUNDS,
   drugOverrides: {},
+  keywords: [{ id: 'migraine', label: 'мігрень', color: '#d93025' }],
 };
 
 /** Parsed archive: everything that does not depend on the chosen symptom or period. */
@@ -45,6 +52,13 @@ export function lastDays(archive: Archive, days: number | 'all'): Period {
   return { from: from < start ? start : from, to: end };
 }
 
+/** The last `months` calendar months of data ("1 month" ending 15.05 starts 16.04), clipped to the archive. */
+export function lastMonths(archive: Archive, months: number): Period {
+  const { start, end } = archive.summary;
+  const from = addDays(addMonths(end, -months), 1);
+  return { from: from < start ? start : from, to: end };
+}
+
 export interface View {
   readonly symptom: string | null;
   readonly period: Period;
@@ -52,17 +66,30 @@ export interface View {
   /** All measurements of the symptom inside the period, chronological (for the chart). */
   readonly measurements: readonly Measurement[];
   readonly rows: readonly DayRow[];
+  /** Dictionary class per drug group (empty without a dictionary). */
+  readonly classes: ReadonlyMap<string, DrugClassInfo>;
+  /** Keyword / antidepressant markers by date (only days that have any). */
+  readonly marks: ReadonlyMap<string, DayMarks>;
 }
 
 /** Drug analysis always runs over the full history; only the output is clipped to the period. */
-export function buildView(archive: Archive, symptom: string | null, period: Period, settings: ProcessingSettings = DEFAULT_SETTINGS): View {
+export function buildView(
+  archive: Archive,
+  symptom: string | null,
+  period: Period,
+  settings: ProcessingSettings = DEFAULT_SETTINGS,
+  dictionary: DrugDictionary | null = null,
+): View {
   const drugs = analyzeDrugs(archive.records, archive.summary.end, {
     gapDays: settings.gapDays,
     ongoingDays: settings.ongoingDays,
+    resumeDays: settings.resumeDays,
     overrides: settings.drugOverrides,
   });
   const all = symptom ? symptomMeasurements(archive.records, symptom, settings.slots) : [];
   const measurements = all.filter((m) => m.date >= period.from && m.date <= period.to);
   const rows = buildDayTable(archive.records, measurements, drugs, period.from, period.to);
-  return { symptom, period, drugs, measurements, rows };
+  const classes = classifyGroups(drugs, dictionary);
+  const marks = buildDayMarks(rows, classes, settings.keywords, dictionary);
+  return { symptom, period, drugs, measurements, rows, classes, marks };
 }

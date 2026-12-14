@@ -62,6 +62,17 @@ export function weekday(isoDate: string): number {
   return (((dayNumber(isoDate) + 3) % 7) + 7) % 7;
 }
 
+/** Same day `months` later/earlier; clamps to the month's last day (31.03 - 1 month = 28/29.02). */
+export function addMonths(isoDate: string, months: number): string {
+  const y = Number(isoDate.slice(0, 4));
+  const m = Number(isoDate.slice(5, 7)) - 1 + months;
+  const d = Number(isoDate.slice(8, 10));
+  const ty = y + Math.floor(m / 12);
+  const tm = ((m % 12) + 12) % 12;
+  const last = new Date(Date.UTC(ty, tm + 1, 0)).getUTCDate();
+  return `${String(ty).padStart(4, '0')}-${String(tm + 1).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`;
+}
+
 /** Every calendar day from `fromIso` to `toIso`, inclusive. */
 export function eachDay(fromIso: string, toIso: string): string[] {
   const out: string[] = [];
