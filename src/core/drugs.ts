@@ -30,8 +30,8 @@ export function normalizeDrugName(raw: string): NormalizedDrugName {
  * first: start of the first course; resumed: a new course within `resumeDays` of the previous one;
  * restarted: a new course after a longer break; dose_change; last: end of a finished course.
  */
-export type DrugEventKind = 'first' | 'restarted' | 'resumed' | 'dose_change' | 'last';
-export const EVENT_KINDS: readonly DrugEventKind[] = ['first', 'restarted', 'resumed', 'dose_change', 'last'];
+export type DrugEventKind = 'first' | 'injection' | 'restarted' | 'resumed' | 'dose_change' | 'last';
+export const EVENT_KINDS: readonly DrugEventKind[] = ['first', 'injection', 'restarted', 'resumed', 'dose_change', 'last'];
 
 export interface DrugEvent {
   readonly date: string;
@@ -40,7 +40,10 @@ export interface DrugEvent {
   readonly fromDose: string | null;
   readonly toDose: string | null;
   readonly unit: string | null;
-  /** resumed / restarted: last intake day of the previous course; last: first day of the finished course. */
+  /**
+   * resumed / restarted: last intake day of the previous course; last: first day of the finished course;
+   * injection: day of the previous injection.
+   */
   readonly since: string | null;
 }
 
@@ -48,6 +51,8 @@ export interface DrugGroupInfo {
   readonly group: string;
   /** Every row of the group lacks scheduled_date: taken "as needed", no course events. */
   readonly asNeeded: boolean;
+  /** Long-acting preventive injection (monthly / quarterly): every injection is its own event, no courses. */
+  readonly injection: boolean;
   /** Dose unit taken from any name variant that has one. */
   readonly unit: string | null;
 }
@@ -63,6 +68,11 @@ export interface DrugAnalysisOptions {
   /** A new course starting at most this many days after the previous one is "resumed", later ones "restarted". */
   readonly resumeDays: number;
   readonly overrides?: DrugOverrides;
+  /**
+   * Whether a group is a long-acting injection (by group name and its raw name variants).
+   * Course rules (GAP_DAYS) do not fit monthly / quarterly injections.
+   */
+  readonly isInjection?: (group: string, rawNames: readonly string[]) => boolean;
 }
 
 export interface DrugAnalysis {
@@ -123,9 +133,16 @@ export function analyzeDrugs(
     if (r.scheduled) groupAllUnscheduled.set(g, false);
   }
 
+  const rawByGroup = new Map<string, string[]>();
+  for (const n of names.values()) {
+    const list = rawByGroup.get(n.group);
+    if (list) list.push(n.raw);
+    else rawByGroup.set(n.group, [n.raw]);
+  }
   const groups = new Map<string, DrugGroupInfo>();
   for (const [g, unit] of groupUnit) {
-    groups.set(g, { group: g, asNeeded: groupAllUnscheduled.get(g)!, unit });
+    const injection = options.isInjection?.(g, rawByGroup.get(g) ?? []) ?? false;
+    groups.set(g, { group: g, asNeeded: groupAllUnscheduled.get(g)!, injection, unit });
   }
 
   const intakesByGroup = new Map<string, TherapyRecord[]>();
@@ -149,10 +166,20 @@ export function analyzeDrugs(
   ) => events.push({ date, group, kind, fromDose, toDose, unit, since });
 
   for (const [g, info] of groups) {
-    if (info.asNeeded) continue;
     const intakes = intakesByGroup.get(g);
     if (!intakes || intakes.length === 0) continue;
     intakes.sort(byActual);
+
+    if (info.injection) {
+      // Every injection day is an event; the first one is "first". Scheduled or not.
+      const days = [...new Set(intakes.map((r) => r.actual.date))].sort();
+      days.forEach((d, i) => {
+        if (i === 0) ev(d, g, 'first');
+        else ev(d, g, 'injection', null, null, null, days[i - 1]!);
+      });
+      continue;
+    }
+    if (info.asNeeded) continue;
 
     const days = [...new Set(intakes.map((r) => r.actual.date))].sort();
     const courses: [string, string][] = [[days[0]!, days[0]!]];
@@ -191,6 +218,7 @@ export function analyzeDrugs(
 /** Symbol only, for compact labels (chart lines). */
 export const EVENT_SYMBOLS: Record<DrugEventKind, string> = {
   first: '▶',
+  injection: '💉',
   restarted: '▶',
   resumed: '↺',
   dose_change: '⇄',
@@ -199,13 +227,14 @@ export const EVENT_SYMBOLS: Record<DrugEventKind, string> = {
 
 const EVENT_MARKS: Record<DrugEventKind, string> = {
   first: '▶ вперше',
+  injection: '💉 укол',
   restarted: '▶ знову',
   resumed: '↺ відновлено',
   dose_change: '⇄',
   last: '■ останній прийом',
 };
 
-/** Text after the mark: "30 → 60 мг", "(востаннє 14.02.2025)", "(курс 2 місяці)"; null when there is none. */
+/** Text after the mark: "30 → 60 мг", "(востаннє 14.02.2025)", "(курс 2 місяці)", "(через 31 день)"; null when none. */
 function eventDetail(e: DrugEvent): string | null {
   switch (e.kind) {
     case 'dose_change': {
@@ -218,6 +247,9 @@ function eventDetail(e: DrugEvent): string | null {
     case 'last':
       if (!e.since) return null;
       return `(курс ${formatDuration(e.since, e.date)})`;
+    case 'injection':
+      if (!e.since) return null;
+      return `(через ${DURATION.format({ days: daysBetween(e.since, e.date) })})`;
     default:
       return null;
   }

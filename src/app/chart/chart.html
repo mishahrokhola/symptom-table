@@ -19,7 +19,7 @@
         [checked]="store.chartKeyDrugsOnly()"
         (change)="store.chartKeyDrugsOnly.set($any($event.target).checked)"
       />
-      Лише антидепресанти й засоби від нападу
+      Лише антидепресанти, засоби від нападу й уколи
     </label>
   </div>
 
@@ -30,7 +30,8 @@
       <span class="swatch" [style.--c]="kc"></span> день із ключовим словом у нотатках (колір слова) ·
     }
 <span class="swatch" [style.--c]="adColor"></span> антидепресант: перший прийом, знову,
-    відновлення, більша доза · <span class="tri" [style.--c]="acuteColor"></span> лінія й трикутник — засоби від нападу
+    відновлення, більша доза · <span class="bar" [style.--c]="injectionColor"></span> укол ·
+    <span class="tri" [style.--c]="acuteColor"></span> лінія й трикутник — засоби від нападу
     @if (long()) {
       · гортайте графік пальцем або повзунком унизу
     }

@@ -2,7 +2,7 @@ import { addDays, addMonths } from './datetime';
 import { DrugClassInfo, DrugDictionary } from './dictionary';
 import { analyzeDrugs, DrugAnalysis, DrugOverrides } from './drugs';
 import { buildDayTable, DayRow } from './dayTable';
-import { buildDayMarks, classifyGroups, DayMarks, Keyword } from './markers';
+import { buildDayMarks, classifyGroup, classifyGroups, DayMarks, Keyword } from './markers';
 import { ArchiveSummary, parseRecords, summarize, TherapyRecord } from './records';
 import { DEFAULT_SLOT_BOUNDS, defaultSymptom, listSymptoms, Measurement, SlotBounds, symptomMeasurements } from './symptoms';
 
@@ -85,6 +85,7 @@ export function buildView(
     ongoingDays: settings.ongoingDays,
     resumeDays: settings.resumeDays,
     overrides: settings.drugOverrides,
+    isInjection: dictionary ? (g, raws) => classifyGroup(dictionary, g, raws)?.injection === true : undefined,
   });
   const all = symptom ? symptomMeasurements(archive.records, symptom, settings.slots) : [];
   const measurements = all.filter((m) => m.date >= period.from && m.date <= period.to);

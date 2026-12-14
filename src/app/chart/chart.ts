@@ -39,7 +39,7 @@ import {
   SlotId,
   View,
 } from '../../core';
-import { ACUTE_COLOR, AD_COLOR, EVENT_COLORS, mixHex, SLOT_COLORS } from '../ui/colors';
+import { ACUTE_COLOR, AD_COLOR, EVENT_COLORS, INJECTION_COLOR, mixHex, SLOT_COLORS } from '../ui/colors';
 import { SettingsStore } from '../settings.store';
 import { ThemeStore } from '../ui/theme.store';
 import { ViewStore } from '../view.store';
@@ -70,6 +70,7 @@ const ACUTE_SERIES = 'Від нападу';
 
 const EVENT_KIND_LABELS: Record<DrugEventKind, string> = {
   first: '▶ вперше',
+  injection: '💉 укол',
   restarted: '▶ знову',
   resumed: '↺ відновлено',
   dose_change: '⇄ зміна дози',
@@ -79,6 +80,7 @@ const EVENT_KIND_LABELS: Record<DrugEventKind, string> = {
 /** Line style per event kind (CLAUDE.md 6): first / restarted solid, dose change dashed, resumed dotted, last grey. */
 const EVENT_LINE: Record<DrugEventKind, 'solid' | 'dashed' | 'dotted'> = {
   first: 'solid',
+  injection: 'solid',
   restarted: 'solid',
   resumed: 'dotted',
   dose_change: 'dashed',
@@ -118,6 +120,7 @@ function tooltipHtml(row: DayRow, marks: DayMarks | undefined, p: Palette): stri
   if (row.events.length) parts.push(line('Події', row.events.map((e) => eventLabel(e)).join('; ')));
   if (marks?.keywords.length) parts.push(line('У нотатках', marks.keywords.map((k) => k.keyword.label).join(', ')));
   if (marks?.antidepressants.length) parts.push(line('АД', marks.antidepressants.map((a) => a.label).join('; ')));
+  if (marks?.injections.length) parts.push(line('Укол', marks.injections.map((i) => i.group).join(', ')));
   if (marks?.acute.length) {
     const text = marks.acute.map((a) => `${a.marker} ${formatAmount(a.amount)}`.trim() + `: ${a.groups.join(', ')}`).join('; ');
     parts.push(line('Від нападу', text));
@@ -175,10 +178,13 @@ function buildOption(view: View, data: ChartData, p: Palette, narrow: boolean, l
       symbol: ['none', 'none'],
       animation: false,
       data: data.events.map((e) => {
-        const color = onTheme(EVENT_COLORS[e.kind], p, 0.35);
+        // Injections: bolder solid line in their own colour, so a monthly injection stands out.
+        const color = onTheme(e.injection ? INJECTION_COLOR : EVENT_COLORS[e.kind], p, 0.35);
+        const type = e.injection ? 'solid' : EVENT_LINE[e.kind];
+        const width = e.injection ? 2.5 : e.kind === 'last' ? 1 : 1.5;
         return {
           xAxis: e.x,
-          lineStyle: { color, type: EVENT_LINE[e.kind], width: e.kind === 'last' ? 1 : 1.5, opacity: e.kind === 'last' ? 0.7 : 1 },
+          lineStyle: { color, type, width, opacity: e.kind === 'last' && !e.injection ? 0.7 : 1 },
           label: {
             formatter: e.label,
             position: 'insideEndTop',
@@ -336,6 +342,7 @@ export class SymptomChart {
 
   protected readonly kinds = EVENT_KINDS.map((k) => ({ id: k, label: EVENT_KIND_LABELS[k], line: EVENT_LINE[k], color: EVENT_COLORS[k] }));
   protected readonly acuteColor = ACUTE_COLOR;
+  protected readonly injectionColor = INJECTION_COLOR;
   protected readonly adColor = AD_COLOR;
   /** First keyword's colour (it wins when a day has several), for the hint under the chart. */
   protected readonly keywordColor = computed(() => this.settings.keywords()[0]?.color ?? null);

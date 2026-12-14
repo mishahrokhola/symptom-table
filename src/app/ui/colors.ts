@@ -9,6 +9,7 @@ export const SLOT_COLORS: Record<SlotId, string> = {
 
 export const EVENT_COLORS: Record<DrugEventKind, string> = {
   first: '#1f7a4d',
+  injection: '#00838f',
   restarted: '#1f7a4d',
   resumed: '#1f7a4d',
   dose_change: '#b06a00',
@@ -20,6 +21,9 @@ export const AD_COLOR = '#6a3db8';
 
 /** Attack medication (painkillers, triptans) badge and day marker; steel blue, away from slot and keyword colours. */
 export const ACUTE_COLOR = '#356a8a';
+
+/** Preventive injections (anti-CGRP antibodies, botulinum toxin): teal; the keyword palette has no teal. */
+export const INJECTION_COLOR = '#00838f';
 
 type HeatStop = readonly [value: number, hue: number, saturation: number, lightness: number];
 

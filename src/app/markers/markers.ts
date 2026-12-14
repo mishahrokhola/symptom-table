@@ -1,7 +1,7 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
 import { Keyword } from '../../core';
 import { KEYWORD_PALETTE, SettingsStore } from '../settings.store';
-import { ACUTE_COLOR, AD_COLOR } from '../ui/colors';
+import { ACUTE_COLOR, AD_COLOR, INJECTION_COLOR } from '../ui/colors';
 
 /** "Позначки" settings in a native modal <dialog>: keywords with colours, explanation of automatic marks, storage consent. */
 @Component({
@@ -15,6 +15,7 @@ export class MarkersDialog {
   protected readonly palette = KEYWORD_PALETTE;
   protected readonly adColor = AD_COLOR;
   protected readonly acuteColor = ACUTE_COLOR;
+  protected readonly injectionColor = INJECTION_COLOR;
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);

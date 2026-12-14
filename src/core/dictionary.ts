@@ -16,6 +16,8 @@ export interface DrugDictionaryData {
 }
 
 export const ANTIDEPRESSANT_CLASSES: ReadonlySet<string> = new Set(['tca', 'snri', 'ssri', 'other_ad']);
+/** Long-acting preventive injections (anti-CGRP antibodies, botulinum toxin): monthly or quarterly. */
+export const INJECTION_CLASSES: ReadonlySet<string> = new Set(['cgrp_mab', 'botulinum']);
 
 export interface DrugClassInfo {
   /** Dictionary drug id, or "generic:<class>". */
@@ -27,6 +29,8 @@ export interface DrugClassInfo {
   readonly antidepressant: boolean;
   /** Taken for an attack / pain (painkillers, triptans, acute gepants): dictionary relevance "acute". */
   readonly acute: boolean;
+  /** Preventive injection (INJECTION_CLASSES). */
+  readonly injection: boolean;
 }
 
 export interface Mention extends StemHit {
@@ -56,6 +60,7 @@ export function createDictionary(data: DrugDictionaryData): DrugDictionary {
       relevance: d.relevance,
       antidepressant: ANTIDEPRESSANT_CLASSES.has(d.class),
       acute: d.relevance === 'acute',
+      injection: INJECTION_CLASSES.has(d.class),
     } satisfies DrugClassInfo,
     stems: d.stems.map((s) => normalizeText(s)),
   }));
@@ -68,6 +73,7 @@ export function createDictionary(data: DrugDictionaryData): DrugDictionary {
       relevance: null,
       antidepressant: ANTIDEPRESSANT_CLASSES.has(g.class),
       acute: acuteClasses.has(g.class),
+      injection: INJECTION_CLASSES.has(g.class),
     } satisfies DrugClassInfo,
     stems: [normalizeText(g.stem)],
   }));

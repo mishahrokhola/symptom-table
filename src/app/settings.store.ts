@@ -16,7 +16,7 @@ export type ThemeMode = 'system' | 'light' | 'dark';
 /** Keyword colours; red is reserved for the default "мігрень". None clash with slot colours. */
 export const KEYWORD_PALETTE: readonly { color: string; name: string }[] = [
   { color: '#d93025', name: 'червоний' },
-  { color: '#0f8b8d', name: 'бірюзовий' },
+  { color: '#1e5fbf', name: 'синій' },
   { color: '#e37400', name: 'помаранчевий' },
   { color: '#2e7d32', name: 'зелений' },
   { color: '#5f6368', name: 'сірий' },

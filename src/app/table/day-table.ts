@@ -22,7 +22,7 @@ import {
 } from '../../core';
 import { DRUG_DICTIONARY } from '../dictionary';
 import { SettingsStore } from '../settings.store';
-import { ACUTE_COLOR, AD_COLOR, EVENT_COLORS, heatColor, SLOT_COLORS } from '../ui/colors';
+import { ACUTE_COLOR, AD_COLOR, EVENT_COLORS, heatColor, INJECTION_COLOR, SLOT_COLORS } from '../ui/colors';
 import { ThemeStore } from '../ui/theme.store';
 import { ViewStore } from '../view.store';
 
@@ -37,7 +37,7 @@ interface Chip {
   readonly title: string;
 }
 
-/** Drug class tag in the medication column: "АД" (antidepressant), "Зн" / "Т" (attack medication). */
+/** Drug class tag in the medication column: "АД" (antidepressant), "Зн" / "Т" (attack medication), "💉" (injection). */
 interface Badge {
   readonly tag: string;
   readonly color: string;
@@ -56,7 +56,7 @@ interface DisplayRow {
   readonly dateLabel: string;
   readonly weekend: boolean;
   readonly empty: boolean;
-  /** Row highlight: first matching keyword colour, else the antidepressant colour. */
+  /** Row highlight: first matching keyword colour, else the antidepressant colour, else the injection colour. */
   readonly tint: string | null;
   readonly chips: readonly Chip[];
   readonly slots: readonly Cell[];
@@ -77,6 +77,7 @@ const AD_TITLES = { start: 'Антидепресант: перший прийо�
 function badgeOf(cls: DrugClassInfo | undefined): Badge | null {
   if (cls?.antidepressant) return { tag: 'АД', color: AD_COLOR };
   if (cls?.acute) return { tag: cls.marker, color: ACUTE_COLOR };
+  if (cls?.injection) return { tag: '💉', color: INJECTION_COLOR };
   return null;
 }
 
@@ -91,6 +92,11 @@ function toDisplay(
   const chips: Chip[] = [
     ...(marks?.keywords ?? []).map((h) => ({ text: h.keyword.label, color: h.keyword.color, title: `У нотатках: «${h.keyword.label}»` })),
     ...(marks?.antidepressants ?? []).map((a) => ({ text: `АД ${a.label}`, color: AD_COLOR, title: AD_TITLES[a.change] })),
+    ...(marks?.injections ?? []).map((i) => ({
+      text: `💉 ${i.group}`,
+      color: INJECTION_COLOR,
+      title: i.first ? 'Укол: перший' : 'Укол',
+    })),
     ...(marks?.acute ?? []).map((a) => ({
       text: `${a.marker} ${formatAmount(a.amount)}`.trim(),
       color: ACUTE_COLOR,
@@ -103,7 +109,7 @@ function toDisplay(
     dateLabel: formatDate(row.date),
     weekend: row.weekday >= 5,
     empty: !hasValues && !row.taken.length && !row.events.length && !row.notes.length,
-    tint: marks?.keywords[0]?.keyword.color ?? (marks?.antidepressants.length ? AD_COLOR : null),
+    tint: marks?.keywords[0]?.keyword.color ?? (marks?.antidepressants.length ? AD_COLOR : marks?.injections.length ? INJECTION_COLOR : null),
     chips,
     slots: SLOT_IDS.map((s) => slotCell(row.slots[s], dark)),
     average: { text: formatAverage(row), bg: row.average === null ? null : heatColor(row.average, dark) },

@@ -34,10 +34,18 @@ export interface AcuteMark {
   readonly groups: readonly string[];
 }
 
+/** A preventive injection given on a day (anti-CGRP antibody, botulinum toxin). */
+export interface InjectionMark {
+  readonly group: string;
+  /** The first injection of this drug in the whole history. */
+  readonly first: boolean;
+}
+
 export interface DayMarks {
   readonly keywords: readonly KeywordHit[];
   readonly antidepressants: readonly AntidepressantMark[];
   readonly acute: readonly AcuteMark[];
+  readonly injections: readonly InjectionMark[];
 }
 
 export interface TextSegment {
@@ -76,18 +84,30 @@ export function highlightKeywords(text: string, keywords: readonly Keyword[], di
   return out;
 }
 
-/** Dictionary class of every drug group (by group name, else by any raw name variant). */
+/** Dictionary class of one drug group: by group name, else by the first raw name variant that matches. */
+export function classifyGroup(dict: DrugDictionary, group: string, rawNames: readonly string[]): DrugClassInfo | null {
+  const byGroup = dict.classify(group);
+  if (byGroup) return byGroup;
+  for (const raw of rawNames) {
+    const info = dict.classify(raw);
+    if (info) return info;
+  }
+  return null;
+}
+
+/** Dictionary class of every drug group. */
 export function classifyGroups(drugs: DrugAnalysis, dict: DrugDictionary | null): Map<string, DrugClassInfo> {
   const out = new Map<string, DrugClassInfo>();
   if (!dict) return out;
-  for (const g of drugs.groups.keys()) {
-    const info = dict.classify(g);
-    if (info) out.set(g, info);
-  }
+  const raws = new Map<string, string[]>();
   for (const n of drugs.names.values()) {
-    if (out.has(n.group)) continue;
-    const info = dict.classify(n.raw);
-    if (info) out.set(n.group, info);
+    const list = raws.get(n.group);
+    if (list) list.push(n.raw);
+    else raws.set(n.group, [n.raw]);
+  }
+  for (const g of drugs.groups.keys()) {
+    const info = classifyGroup(dict, g, raws.get(g) ?? []);
+    if (info) out.set(g, info);
   }
   return out;
 }
@@ -130,6 +150,12 @@ export function buildDayMarks(
         }
       }
     }
+    const injections: InjectionMark[] = [];
+    for (const e of row.events) {
+      if ((e.kind === 'first' || e.kind === 'injection') && classes.get(e.group)?.injection) {
+        injections.push({ group: e.group, first: e.kind === 'first' });
+      }
+    }
     const acute = new Map<string, { marker: string; amount: number; groups: string[] }>();
     for (const t of row.taken) {
       const info = classes.get(t.group);
@@ -139,10 +165,10 @@ export function buildDayMarks(
       m.amount += t.amount;
       m.groups.push(t.group);
     }
-    if (counts.size || ad.length || acute.size) {
+    if (counts.size || ad.length || acute.size || injections.length) {
       // Keep the user's keyword order (it is also the colour priority).
       const hits = keywords.filter((k) => counts.has(k.id)).map((k) => counts.get(k.id)!);
-      out.set(row.date, { keywords: hits, antidepressants: ad, acute: [...acute.values()] });
+      out.set(row.date, { keywords: hits, antidepressants: ad, acute: [...acute.values()], injections });
     }
   }
   return out;

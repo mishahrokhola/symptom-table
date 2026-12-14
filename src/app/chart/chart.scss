@@ -79,6 +79,15 @@
   background: color-mix(in srgb, var(--c) 35%, var(--surface));
   border: 1px solid var(--c);
 }
+/* Vertical injection line sample. */
+.bar {
+  display: inline-block;
+  width: 3px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--c);
+  vertical-align: -1px;
+}
 .tri {
   display: inline-block;
   width: 0;
