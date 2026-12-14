@@ -33,6 +33,8 @@ export class ViewStore {
   readonly showAverage = signal(false);
   /** Drug event kinds drawn as vertical lines on the chart. */
   readonly chartEventKinds = signal<ReadonlySet<DrugEventKind>>(new Set(EVENT_KINDS));
+  /** Chart event lines only for antidepressants and attack medication (default on: the user cares about these). */
+  readonly chartKeyDrugsOnly = signal(true);
 
   private readonly defaultPeriod = computed(() => {
     const a = this.archive();

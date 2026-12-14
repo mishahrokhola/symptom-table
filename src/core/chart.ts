@@ -48,7 +48,18 @@ export interface ChartData {
 
 export const EVENT_PRIORITY: readonly DrugEventKind[] = ['first', 'restarted', 'dose_change', 'resumed', 'last'];
 
-export function buildChartData(view: View, eventKinds: ReadonlySet<DrugEventKind>): ChartData {
+export interface ChartOptions {
+  /** Drug event kinds drawn as lines. */
+  readonly eventKinds: ReadonlySet<DrugEventKind>;
+  /** Draw events only for antidepressants and attack medication (by the drug dictionary). */
+  readonly keyDrugsOnly: boolean;
+}
+
+export function buildChartData(view: View, options: ChartOptions): ChartData {
+  const isKey = (group: string) => {
+    const info = view.classes.get(group);
+    return !!info && (info.antidepressant || info.acute);
+  };
   const series: Record<SlotId, ChartPoint[]> = { day: [], afternoon: [], evening: [] };
   const events: ChartEventLine[] = [];
   const bands: ChartDayBand[] = [];
@@ -62,7 +73,7 @@ export function buildChartData(view: View, eventKinds: ReadonlySet<DrugEventKind
       for (const v of values) series[s].push([x, v]);
     }
 
-    const shown = row.events.filter((e) => eventKinds.has(e.kind));
+    const shown = row.events.filter((e) => options.eventKinds.has(e.kind) && (!options.keyDrugsOnly || isKey(e.group)));
     if (shown.length) {
       const kind = EVENT_PRIORITY.find((k) => shown.some((e) => e.kind === k))!;
       const label = shown.map((e) => `${EVENT_SYMBOLS[e.kind]} ${e.group}`).join(', ');

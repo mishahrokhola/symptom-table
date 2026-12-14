@@ -13,6 +13,14 @@
         <span class="sample" [style.border-top-style]="k.line"></span>{{ k.label }}
       </button>
     }
+    <label class="only">
+      <input
+        type="checkbox"
+        [checked]="store.chartKeyDrugsOnly()"
+        (change)="store.chartKeyDrugsOnly.set($any($event.target).checked)"
+      />
+      Лише антидепресанти й засоби від нападу
+    </label>
   </div>
 
   <div #host class="host" [class.long]="long()"></div>

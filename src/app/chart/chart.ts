@@ -320,7 +320,7 @@ export class SymptomChart {
 
   private readonly data = computed(() => {
     const v = this.store.view();
-    return v ? buildChartData(v, this.store.chartEventKinds()) : null;
+    return v ? buildChartData(v, { eventKinds: this.store.chartEventKinds(), keyDrugsOnly: this.store.chartKeyDrugsOnly() }) : null;
   });
   /** Chart narrower than NARROW_PX (phones): shorter initial window. */
   private readonly narrow = signal(false);
