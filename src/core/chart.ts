@@ -3,7 +3,6 @@ import { dayNumber } from './datetime';
 import { DrugEvent, DrugEventKind, EVENT_SYMBOLS } from './drugs';
 import { formatAmount } from './format';
 import { Keyword } from './markers';
-import { SLOT_IDS, SlotId } from './symptoms';
 
 /**
  * Library-agnostic chart model. The x axis is the day number (days since 1970-01-01, see dayNumber),
@@ -41,8 +40,8 @@ export interface ChartAcuteMark {
 export interface ChartData {
   readonly xMin: number;
   readonly xMax: number;
-  /** One line per slot. Every value is its own point; a day without values is a gap (null). */
-  readonly series: Readonly<Record<SlotId, readonly ChartPoint[]>>;
+  /** The chart's only line: the mean of all the day's values. One point per day; a day without values is a gap (null). */
+  readonly average: readonly ChartPoint[];
   readonly events: readonly ChartEventLine[];
   readonly bands: readonly ChartDayBand[];
   readonly acute: readonly ChartAcuteMark[];
@@ -64,18 +63,14 @@ export function buildChartData(view: View, options: ChartOptions): ChartData {
   };
   const isInjection = (group: string) => view.classes.get(group)?.injection === true;
   const symbol = (e: DrugEvent) => (isInjection(e.group) ? '💉' : EVENT_SYMBOLS[e.kind]);
-  const series: Record<SlotId, ChartPoint[]> = { day: [], afternoon: [], evening: [] };
+  const average: ChartPoint[] = [];
   const events: ChartEventLine[] = [];
   const bands: ChartDayBand[] = [];
   const acute: ChartAcuteMark[] = [];
 
   for (const row of view.rows) {
     const x = dayNumber(row.date);
-    for (const s of SLOT_IDS) {
-      const values = row.slots[s];
-      if (!values.length) series[s].push([x, null]);
-      for (const v of values) series[s].push([x, v]);
-    }
+    average.push([x, row.average]);
 
     const shown = row.events.filter((e) => options.eventKinds.has(e.kind) && (!options.keyDrugsOnly || isKey(e.group)));
     if (shown.length) {
@@ -98,7 +93,7 @@ export function buildChartData(view: View, options: ChartOptions): ChartData {
   return {
     xMin: dayNumber(view.period.from),
     xMax: dayNumber(view.period.to),
-    series,
+    average,
     events,
     bands,
     acute,

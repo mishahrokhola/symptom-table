@@ -43,7 +43,11 @@
 .kind.off {
   color: var(--muted);
   opacity: 0.6;
-  .only {
+  .sample {
+    border-top-color: var(--muted);
+  }
+}
+.only {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
@@ -54,10 +58,6 @@
     width: 18px;
     height: 18px;
     margin: 0;
-  }
-}
-.sample {
-    border-top-color: var(--muted);
   }
 }
 .sample {

@@ -1,8 +1,35 @@
 @if (store.view(); as v) {
+  <div class="toolbar">
   <p class="meta">
     {{ v.symptom ?? 'Симптом не вибрано' }}: днів із замірами — {{ measuredDays() }} з {{ rows().length }}, замірів —
     {{ v.measurements.length }}{{ acuteText() }}
   </p>
+    <div class="columns" role="group" aria-labelledby="columns-label">
+      <span class="columns-label" id="columns-label">Показати в таблиці:</span>
+      <label class="switch">
+        <input
+          #sk
+          type="checkbox"
+          role="switch"
+          [checked]="store.showSkipped()"
+          (change)="store.showSkipped.set(sk.checked)"
+        />
+        <span class="track"></span>
+        Пропущені ліки
+      </label>
+      <label class="switch">
+        <input
+          #av
+          type="checkbox"
+          role="switch"
+          [checked]="store.showAverage()"
+          (change)="store.showAverage.set(av.checked)"
+        />
+        <span class="track"></span>
+        Середнє за день
+      </label>
+    </div>
+  </div>
 
   <div class="scroll" tabindex="0" role="region" aria-label="Таблиця по днях">
     <table>

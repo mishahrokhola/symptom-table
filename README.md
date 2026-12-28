@@ -1,6 +1,6 @@
 # Таблиця симптомів (symptom-table)
 
-Таблиця по днях і графік для CSV-експорту з застосунку MyTherapy: кожен замір симптому окремо, а не середнє за день, поруч — ліки, події курсів і нотатки.
+Таблиця по днях і графік для CSV-експорту з застосунку MyTherapy: у таблиці кожен замір симптому окремо, на графіку — середнє за день з усіма замірами в підказці, поруч — ліки, події курсів і нотатки.
 
 **Сайт:** https://mishahrokhola.github.io/symptom-table/
 
@@ -9,7 +9,7 @@
 ## Що показує
 
 - **Таблиця:** рядок на кожен день; кожна перевірка (≈12:00, 17:00, 21:00) — окрема колонка з тепловою заливкою; ліки, прийняті цього дня; події (▶ перший прийом, ⇄ зміна дози, ↺ відновлення, ■ останній прийом, 💉 укол); нотатки.
-- **Графік:** лінія на кожен час заміру, вертикальні мітки днів старту й зміни препаратів, позначки днів із засобами від нападу та з ключовими словами в нотатках.
+- **Графік:** лінія середнього за день (у підказці — усі заміри дня й середнє), вертикальні мітки днів старту й зміни препаратів, позначки днів із засобами від нападу та з ключовими словами в нотатках.
 - **Позначки:** слова в нотатках (наприклад, «мігрень») підсвічують день; антидепресанти, засоби від нападу й уколи-профілактика визначаються за вбудованим довідником.
 
 Сайт лише показує записані дані й не робить медичних висновків.
@@ -48,7 +48,7 @@ Angular, ECharts, fflate; усі бібліотеки — з npm із точни
 
 ## English summary
 
-Per-day table and chart for symptom exports from the MyTherapy app: every check-in measurement shown separately (not daily averages), with medications, course events and notes. Everything runs in the browser; nothing is uploaded. Optionally, settings and the file itself can be kept in this browser's storage, with a button to delete them.
+Per-day table and chart for symptom exports from the MyTherapy app: the table shows every check-in measurement separately, the chart shows the daily average with all measurements in the tooltip, alongside medications, course events and notes. Everything runs in the browser; nothing is uploaded. Optionally, settings and the file itself can be kept in this browser's storage, with a button to delete them.
 
 ## Disclaimer
 

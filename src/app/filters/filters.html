@@ -108,32 +108,39 @@
       </div>
     }
 
-    <div class="row bottom">
-      <div class="switches">
-        <label class="switch">
-          <input
-            #sk
-            type="checkbox"
-            role="switch"
-            [checked]="store.showSkipped()"
-            (change)="store.showSkipped.set(sk.checked)"
-          />
-          <span class="track"></span>
-          Пропущені ліки
-        </label>
-        <label class="switch">
-          <input
-            #av
-            type="checkbox"
-            role="switch"
-            [checked]="store.showAverage()"
-            (change)="store.showAverage.set(av.checked)"
-          />
-          <span class="track"></span>
-          Середнє за день
-        </label>
+    @if (emptyPeriod(); as e) {
+      <div class="notice" role="status">
+        <span>
+          @if (e.scored) {
+            «{{ e.symptom }}»: за цей період оцінок вище 0 лише {{ e.scored }} з {{ e.values }} —
+            схоже на випадкові.
+          } @else {
+            «{{ e.symptom }}»: за цей період немає оцінок вище 0.
+          }
+          @if (e.before) {
+            Остання перед ним — {{ shortDate(e.before) }}.
+          } @else if (e.after) {
+            Перша — {{ shortDate(e.after) }}.
+          }
+        </span>
+        @if (store.preset() !== 'all') {
+          <button type="button" class="button small" (click)="setPreset('all')">
+            Показати весь період
+          </button>
+        }
       </div>
+    }
 
+    <div class="row bottom">
+      @if (store.period(); as p) {
+        <p class="summary">
+          <b>{{ formatDate(p.from) }} — {{ formatDate(p.to) }}</b>
+          <span class="muted">
+            · {{ periodDays() }} · у файлі {{ formatDate(a.summary.start) }} —
+            {{ formatDate(a.summary.end) }}</span
+          >
+        </p>
+      }
       <div class="dialog-buttons">
         <button
           type="button"
@@ -160,39 +167,6 @@
         </button>
       </div>
     </div>
-
-    @if (emptyPeriod(); as e) {
-      <div class="notice" role="status">
-        <span>
-          @if (e.scored) {
-            «{{ e.symptom }}»: за цей період оцінок вище 0 лише {{ e.scored }} з {{ e.values }} —
-            схоже на випадкові.
-          } @else {
-            «{{ e.symptom }}»: за цей період немає оцінок вище 0.
-          }
-          @if (e.before) {
-            Остання перед ним — {{ shortDate(e.before) }}.
-          } @else if (e.after) {
-            Перша — {{ shortDate(e.after) }}.
-          }
-        </span>
-        @if (store.preset() !== 'all') {
-          <button type="button" class="button small" (click)="setPreset('all')">
-            Показати весь період
-          </button>
-        }
-      </div>
-    }
-
-    @if (store.period(); as p) {
-      <p class="summary">
-        <b>{{ formatDate(p.from) }} — {{ formatDate(p.to) }}</b>
-        <span class="muted">
-          · {{ periodDays() }} · у файлі {{ formatDate(a.summary.start) }} —
-          {{ formatDate(a.summary.end) }}</span
-        >
-      </p>
-    }
   </section>
 
   <app-markers-dialog #marks />

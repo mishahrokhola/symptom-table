@@ -30,13 +30,13 @@ import {
   EVENT_KINDS,
   eventLabel,
   formatAmount,
+  formatAverage,
   formatDayLabel,
   formatSlot,
   formatTaken,
   fromDayNumber,
   SLOT_IDS,
   SLOT_LABELS,
-  SlotId,
   View,
 } from '../../core';
 import { ACUTE_COLOR, AD_COLOR, EVENT_COLORS, INJECTION_COLOR, mixHex, SLOT_COLORS } from '../ui/colors';
@@ -66,6 +66,7 @@ const NARROW_PX = 600;
 const windowDays = (narrow: boolean) => (narrow ? WINDOW_DAYS_NARROW : WINDOW_DAYS);
 /** Roughly one date label per this many pixels of chart width (a "07.04" label is ~35px). */
 const PX_PER_LABEL = 55;
+const AVERAGE_SERIES = 'Середнє за день';
 const ACUTE_SERIES = 'Від нападу';
 
 const EVENT_KIND_LABELS: Record<DrugEventKind, string> = {
@@ -116,6 +117,7 @@ function tooltipHtml(row: DayRow, marks: DayMarks | undefined, p: Palette): stri
     const dot = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;background:${onTheme(SLOT_COLORS[s], p, 0.25)}"></span>`;
     parts.push(`<div>${dot}${esc(SLOT_LABELS[s])}: <b>${esc(formatSlot(row, s))}</b></div>`);
   }
+  parts.push(`<div style="margin-bottom:2px">${esc(AVERAGE_SERIES)}: <b>${esc(formatAverage(row))}</b></div>`);
   if (row.taken.length) parts.push(line('Ліки', row.taken.map(formatTaken).join(', ')));
   if (row.events.length) parts.push(line('Події', row.events.map((e) => eventLabel(e)).join('; ')));
   if (marks?.keywords.length) parts.push(line('У нотатках', marks.keywords.map((k) => k.keyword.label).join(', ')));
@@ -140,22 +142,23 @@ function buildOption(view: View, data: ChartData, p: Palette, narrow: boolean, l
   const mainTop = 40;
   const mainBottom = stripBottom + stripHeight + 6;
 
-  const slotSeries = SLOT_IDS.map((s: SlotId) => ({
+  // One neutral line: the slot colours stay for the tooltip and table, hues for events and day marks.
+  const averageSeries = {
     type: 'line',
-    name: SLOT_LABELS[s],
-    data: data.series[s],
+    name: AVERAGE_SERIES,
+    data: data.average,
     connectNulls: false,
     showSymbol: true,
     symbolSize: 6,
-    color: onTheme(SLOT_COLORS[s], p, 0.25),
+    color: p.fg,
     lineStyle: { width: 2 },
     emphasis: { disabled: true },
     xAxisIndex: 0,
     yAxisIndex: 0,
     z: 3,
-  }));
+  };
 
-  // Day columns and event lines hang off an empty helper series, so hiding a slot in the legend keeps them.
+  // Day columns and event lines hang off an empty helper series, so hiding the average in the legend keeps them.
   const decorations = {
     type: 'line',
     name: '__marks',
@@ -240,7 +243,7 @@ function buildOption(view: View, data: ChartData, p: Palette, narrow: boolean, l
     legend: {
       top: 4,
       left: 0,
-      data: [...SLOT_IDS.map((s) => SLOT_LABELS[s]), ACUTE_SERIES],
+      data: [AVERAGE_SERIES, ACUTE_SERIES],
       textStyle: { color: p.fg },
       inactiveColor: p.border,
       itemWidth: 18,
@@ -322,8 +325,8 @@ function buildOption(view: View, data: ChartData, p: Palette, narrow: boolean, l
         return row ? tooltipHtml(row, view.marks.get(date), p) : '';
       },
     },
-    // Slot lines first: the zoom slider previews the first series.
-    series: [...slotSeries, acuteLines, decorations, acuteSeries],
+    // The average first: the zoom slider previews the first series.
+    series: [averageSeries, acuteLines, decorations, acuteSeries],
   };
 }
 
