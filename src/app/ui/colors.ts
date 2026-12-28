@@ -50,7 +50,10 @@ const HEAT_DARK: readonly HeatStop[] = [
   [10, 2, 66, 34],
 ];
 
-export function heatColor(value: number, dark = false): string {
+function heatHsl(
+  value: number,
+  dark: boolean,
+): readonly [hue: number, saturation: number, lightness: number] {
   const stops = dark ? HEAT_DARK : HEAT_LIGHT;
   const v = Math.max(0, Math.min(10, value));
   let i = 0;
@@ -58,8 +61,24 @@ export function heatColor(value: number, dark = false): string {
   const [v0, h0, s0, l0] = stops[i]!;
   const [v1, h1, s1, l1] = stops[i + 1]!;
   const t = v1 === v0 ? 0 : (v - v0) / (v1 - v0);
-  const mix = (a: number, b: number) => (a + (b - a) * t).toFixed(0);
-  return `hsl(${mix(h0, h1)} ${mix(s0, s1)}% ${mix(l0, l1)}%)`;
+  const mix = (a: number, b: number) => Math.round(a + (b - a) * t);
+  return [mix(h0, h1), mix(s0, s1), mix(l0, l1)];
+}
+
+export function heatColor(value: number, dark = false): string {
+  const [h, s, l] = heatHsl(value, dark);
+  return `hsl(${h} ${s}% ${l}%)`;
+}
+
+/** The light heat scale as #rrggbb, for the PDF (it does not know hsl()). */
+export function heatHex(value: number): string {
+  const [h, s, l] = heatHsl(value, false);
+  const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
+  const channel = (n: number) => {
+    const k = (n + h / 30) % 12;
+    return Math.round(255 * (l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))));
+  };
+  return '#' + [0, 8, 4].map((n) => channel(n).toString(16).padStart(2, '0')).join('');
 }
 
 /** Mixes two #rrggbb colours: t = 0 gives `a`, 1 gives `b`. For canvas (ECharts), which has no color-mix(). */

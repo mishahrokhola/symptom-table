@@ -66,10 +66,13 @@ export function lastDays(archive: Archive, days: number | 'all'): Period {
   return { from: from < start ? start : from, to: end };
 }
 
-/** The last `months` calendar months of data ("1 month" ending 15.05 starts 16.04), clipped to the archive. */
+/**
+ * Whole calendar months: the month of the last record, up to that record, and the full months before it.
+ * "3 months" of data ending 13.12 is 01.10 — 13.12. Clipped to the archive start.
+ */
 export function lastMonths(archive: Archive, months: number): Period {
   const { start, end } = archive.summary;
-  const from = addDays(addMonths(end, -months), 1);
+  const from = addMonths(`${end.slice(0, 7)}-01`, 1 - months);
   return { from: from < start ? start : from, to: end };
 }
 

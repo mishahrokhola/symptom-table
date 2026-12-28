@@ -9,6 +9,7 @@ export * from './format';
 export * from './load';
 export * from './markers';
 export * from './records';
+export * from './report';
 export * from './symptoms';
 export * from './textMatch';
 export * from './chart';

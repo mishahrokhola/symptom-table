@@ -1,6 +1,6 @@
 # Таблиця симптомів (symptom-table)
 
-Таблиця по днях і графік для CSV-експорту з застосунку MyTherapy: у таблиці кожен замір симптому окремо, на графіку — середнє за день з усіма замірами в підказці, поруч — ліки, події курсів і нотатки.
+Таблиця по днях, графік і PDF для лікаря з CSV-експорту з застосунку MyTherapy: у таблиці кожен замір симптому окремо, на графіку — середнє за день з усіма замірами в підказці, поруч — ліки, події курсів і нотатки.
 
 **Сайт:** https://mishahrokhola.github.io/symptom-table/
 
@@ -10,6 +10,7 @@
 
 - **Таблиця:** рядок на кожен день; кожна перевірка (≈12:00, 17:00, 21:00) — окрема колонка з тепловою заливкою; ліки, прийняті цього дня; події (▶ перший прийом, ⇄ зміна дози, ↺ відновлення, ■ останній прийом, 💉 укол); нотатки.
 - **Графік:** лінія середнього за день (у підказці — усі заміри дня й середнє), вертикальні мітки днів старту й зміни препаратів, позначки днів із засобами від нападу та з ключовими словами в нотатках.
+- **PDF для лікаря:** той самий графік і таблиця за обраний період, A4, українською. Дві розкладки: кожен місяць на своїй сторінці (графік і під ним таблиця) або графік за весь період, а далі таблиця.
 - **Позначки:** слова в нотатках (наприклад, «мігрень») підсвічують день; антидепресанти, засоби від нападу й уколи-профілактика визначаються за вбудованим довідником.
 
 Сайт лише показує записані дані й не робить медичних висновків.
@@ -24,8 +25,9 @@
 
 ## Як користуватися
 
-- **Симптом і період:** оберіть симптом і період (місяць, 3, 6 місяців, усе або свій діапазон). У виборі — лише симптоми, які справді оцінювали; рідкісні й ті, що завжди 0, — у вікні біля вибору.
+- **Симптом і період:** оберіть симптом і період (місяць, 3, 6 місяців, усе або свій діапазон). Місяці — календарні: «3 місяці» — це місяць останнього запису з 1-го числа й два повні перед ним. У виборі — лише симптоми, які справді оцінювали; рідкісні й ті, що завжди 0, — у вікні біля вибору.
 - **Позначки:** додайте свої слова для нотаток і їхні кольори.
+- **PDF:** кнопка «PDF» біля «Позначок» — змініть заголовок, оберіть розкладку й що додати: графік, таблицю, події, нотатки, пропущені ліки, середнє за день. Файл створюється на вашому пристрої.
 - **Налаштування:** межі часу замірів, правила курсів ліків, ручне групування назв ліків (наприклад, якщо одну речовину записано під різними назвами).
 - На телефоні таблиця прокручується вбік, дата лишається на місці.
 
@@ -44,11 +46,11 @@ npm start          # dev-сервер
 npx ng build       # прод-збірка -> dist/symptom-table/browser
 ```
 
-Angular, ECharts, fflate; усі бібліотеки — з npm із точними версіями, у бандлі. Деплой — GitHub Actions на GitHub Pages при пуші в `main`.
+Angular, ECharts, fflate, pdfmake; усі бібліотеки — з npm із точними версіями, у бандлі. Шрифт PDF — Roboto (Apache License 2.0). Деплой — GitHub Actions на GitHub Pages при пуші в `main`.
 
 ## English summary
 
-Per-day table and chart for symptom exports from the MyTherapy app: the table shows every check-in measurement separately, the chart shows the daily average with all measurements in the tooltip, alongside medications, course events and notes. Everything runs in the browser; nothing is uploaded. Optionally, settings and the file itself can be kept in this browser's storage, with a button to delete them.
+Per-day table, chart and a PDF report for the doctor from symptom exports from the MyTherapy app: the table shows every check-in measurement separately, the chart shows the daily average with all measurements in the tooltip, alongside medications, course events and notes. The PDF is generated on the device. Everything runs in the browser; nothing is uploaded. Optionally, settings and the file itself can be kept in this browser's storage, with a button to delete them.
 
 ## Disclaimer
 

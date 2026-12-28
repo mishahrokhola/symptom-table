@@ -18,7 +18,7 @@ export type DrugOverrides = Readonly<Record<string, DrugOverride>>;
 const DATE_SUFFIX_RE = /\s+(?:до\s+)?[0-9]{1,2}\.[0-9]{1,2}$/iu;
 const DOSE_RE = /^(.*?\S)\s+([0-9][0-9\s]*?)\s*(мг|mg|мкг|mcg|мо|iu)?$/iu;
 
-/** Auto-normalisation of a raw drug name (CLAUDE.md 5.2). */
+/** Auto-normalisation of a raw drug name. */
 export function normalizeDrugName(raw: string): NormalizedDrugName {
   const name = collapseWhitespace(raw).replace(DATE_SUFFIX_RE, '');
   const m = DOSE_RE.exec(name);
@@ -261,6 +261,24 @@ export function eventLabel(e: DrugEvent, withGroup = true): string {
   const body = detail === null ? EVENT_MARKS[e.kind] : `${EVENT_MARKS[e.kind]} ${detail}`;
   if (!withGroup) return body;
   return `${e.group}: ${body}`;
+}
+
+const EVENT_WORDS: Record<DrugEventKind, string> = {
+  first: 'вперше',
+  injection: 'укол',
+  restarted: 'знову',
+  resumed: 'відновлено',
+  dose_change: 'доза',
+  last: 'останній прийом',
+};
+
+/** The event in words only, for print, where nobody knows the symbols: "вперше", "доза з 30 до 60 мг". */
+export function eventWords(e: DrugEvent): string {
+  if (e.kind === 'dose_change') {
+    return `${EVENT_WORDS.dose_change} з ${formatDose(e.fromDose)} до ${formatDose(e.toDose)}${e.unit ? ` ${e.unit}` : ''}`;
+  }
+  const detail = eventDetail(e);
+  return detail === null ? EVENT_WORDS[e.kind] : `${EVENT_WORDS[e.kind]} ${detail}`;
 }
 
 /** "2025-02-14" -> "14.02.2025". */

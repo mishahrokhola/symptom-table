@@ -8,6 +8,17 @@
       <span class="columns-label" id="columns-label">Показати в таблиці:</span>
       <label class="switch">
         <input
+          #ev
+          type="checkbox"
+          role="switch"
+          [checked]="store.showEvents()"
+          (change)="store.showEvents.set(ev.checked)"
+        />
+        <span class="track"></span>
+        Події
+      </label>
+      <label class="switch">
+        <input
           #sk
           type="checkbox"
           role="switch"
@@ -48,7 +59,9 @@
           @if (store.showSkipped()) {
             <th>Пропущено</th>
           }
-          <th>Події</th>
+          @if (store.showEvents()) {
+            <th>Події</th>
+          }
           <th>Нотатки</th>
         </tr>
       </thead>
@@ -89,13 +102,15 @@
                 }
               </td>
             }
-            <td class="list events">
-              @for (e of r.events; track $index) {
-                <div [style.--c]="e.color" [class]="'ev ev-' + e.kind">{{ e.text }}</div>
-              } @empty {
-                —
-              }
-            </td>
+            @if (store.showEvents()) {
+              <td class="list events">
+                @for (e of r.events; track $index) {
+                  <div [style.--c]="e.color" [class]="'ev ev-' + e.kind">{{ e.text }}</div>
+                } @empty {
+                  —
+                }
+              </td>
+            }
             <td class="list notes">
               @for (n of r.notes; track $index) {
                 <div>

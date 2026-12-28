@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { daysBetween, firstScoredDayAfter, formatDate, isSparseIn, lastScoredDay, periodScores } from '../../core';
 import { MarkersDialog } from '../markers/markers';
+import { PdfDialog } from '../pdf/pdf-dialog';
 import { SettingsStore } from '../settings.store';
 import { SymptomSettings } from '../symptom-settings/symptom-settings';
 import { PERIOD_PRESETS, PeriodPreset, ViewStore } from '../view.store';
@@ -10,7 +11,7 @@ const DAYS = new Intl.NumberFormat('uk', { style: 'unit', unit: 'day', unitDispl
 
 @Component({
   selector: 'app-filters',
-  imports: [MarkersDialog, SymptomSettings],
+  imports: [MarkersDialog, SymptomSettings, PdfDialog],
   templateUrl: './filters.html',
   styleUrl: './filters.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

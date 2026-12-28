@@ -29,6 +29,7 @@ export class ViewStore {
   readonly customFrom = linkedSignal(() => this.defaultPeriod()?.from ?? '');
   readonly customTo = linkedSignal(() => this.defaultPeriod()?.to ?? '');
 
+  readonly showEvents = signal(true);
   readonly showSkipped = signal(false);
   readonly showAverage = signal(false);
   /** Drug event kinds drawn as vertical lines on the chart. */

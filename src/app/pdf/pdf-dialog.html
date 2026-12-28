@@ -1,0 +1,163 @@
+<dialog
+  #dialog
+  class="dialog"
+  aria-labelledby="pdf-title"
+  (click)="onBackdrop($event)"
+  (close)="onClose()"
+>
+  <div class="sheet">
+    <header class="head">
+      <h2 id="pdf-title">PDF для лікаря</h2>
+      <button type="button" class="button ghost icon-only" aria-label="Закрити" (click)="close()">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M6 6l12 12M18 6 6 18"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          />
+        </svg>
+      </button>
+    </header>
+
+    <div class="body">
+      <p class="hint">
+        <b>{{ subject() }}</b><br />Симптом і період — як у фільтрах.
+      </p>
+
+      <label class="title">
+        <span class="field-label">Заголовок</span>
+        <input
+          #title
+          type="text"
+          maxlength="120"
+          [value]="this.title()"
+          (input)="this.title.set(title.value)"
+        />
+      </label>
+
+      <div class="layout">
+        <span class="field-label" id="pdf-layout">Розкладка</span>
+        <div class="segmented" role="radiogroup" aria-labelledby="pdf-layout">
+          @for (l of layouts; track l.id) {
+            <button
+              type="button"
+              role="radio"
+              [attr.aria-checked]="layout() === l.id"
+              (click)="layout.set(l.id)"
+            >
+              {{ l.label }}
+            </button>
+          }
+        </div>
+        <p class="hint" aria-live="polite">{{ layoutHint() }}</p>
+      </div>
+
+      <div class="options" role="group" aria-label="Що додати в PDF">
+        <label class="switch">
+          <input
+            #ch
+            type="checkbox"
+            role="switch"
+            [checked]="chart()"
+            (change)="chart.set(ch.checked)"
+          />
+          <span class="track"></span>
+          <span>
+            Графік
+            <small> Події — ті, що вибрані на графіку. </small>
+          </span>
+        </label>
+        <label class="switch">
+          <input
+            #tb
+            type="checkbox"
+            role="switch"
+            [checked]="table()"
+            (change)="table.set(tb.checked)"
+          />
+          <span class="track"></span>
+          Таблиця по днях
+        </label>
+        <div class="nested" role="group" aria-label="Колонки таблиці">
+          <label class="switch">
+            <input
+              #ev
+              type="checkbox"
+              role="switch"
+              [disabled]="!table()"
+              [checked]="events()"
+              (change)="events.set(ev.checked)"
+            />
+            <span class="track"></span>
+            Події
+          </label>
+          <label class="switch">
+            <input
+              #nt
+              type="checkbox"
+              role="switch"
+              [disabled]="!table()"
+              [checked]="notes()"
+              (change)="notes.set(nt.checked)"
+            />
+            <span class="track"></span>
+            Нотатки
+          </label>
+          <label class="switch">
+            <input
+              #sk
+              type="checkbox"
+              role="switch"
+              [disabled]="!table()"
+              [checked]="skipped()"
+              (change)="skipped.set(sk.checked)"
+            />
+            <span class="track"></span>
+            Пропущені ліки
+          </label>
+          <label class="switch">
+            <input
+              #av
+              type="checkbox"
+              role="switch"
+              [disabled]="!table()"
+              [checked]="average()"
+              (change)="average.set(av.checked)"
+            />
+            <span class="track"></span>
+            Середнє за день
+          </label>
+        </div>
+      </div>
+
+      <p class="hint">
+        Файл створюється на цьому пристрої й нікуди не надсилається. Емодзі в ньому не друкуються.
+      </p>
+    </div>
+
+    <footer class="foot">
+      <p class="status" role="status" [class.error]="error()">
+        @if (error(); as e) {
+          {{ e }}
+        } @else if (done(); as name) {
+          Готово: {{ name }}
+        }
+      </p>
+      <button
+        type="button"
+        class="button primary"
+        [disabled]="busy() || (!chart() && !table())"
+        [attr.aria-busy]="busy()"
+        (click)="create()"
+      >
+        @if (busy()) {
+          <span class="spinner" aria-hidden="true"></span>
+          Готую PDF…
+        } @else {
+          Завантажити PDF
+        }
+      </button>
+    </footer>
+  </div>
+</dialog>
